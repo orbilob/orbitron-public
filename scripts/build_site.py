@@ -256,7 +256,28 @@ def check(withheld_en: dict[str, str]) -> list[str]:
         if not str(link.get("url", "")).startswith("https://"):
             findings.append(f"site/links.json: \"{link.get('name')}\" is not an https:// address")
 
+    # 7 — the page's script: one name, one thing
+    findings.extend(check_script())
     return findings
+
+
+# One name for two things in the page's script: a `var` and a `function` of
+# the same name share one binding, and the `var`'s value replaces the
+# function when the script runs — `shown` was both from 2026-11-26 to
+# 2026-12-02, and the report and the chain stayed empty with a TypeError
+# while every check here was green. Caught in a headless browser the day the
+# operator saw the page; this keeps it caught.
+SCRIPT = SITE / "app.js"
+FUNCTION_NAME = re.compile(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(")
+VAR_NAME = re.compile(r"\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)")
+
+
+def check_script(path: Path = SCRIPT) -> list[str]:
+    """A name declared both as a function and as a variable in the script."""
+    text = path.read_text(encoding="utf-8")
+    clash = sorted(set(FUNCTION_NAME.findall(text)) & set(VAR_NAME.findall(text)))
+    return [f"site/app.js: \"{name}\" is both a function and a variable — one "
+            "replaces the other when the page runs" for name in clash]
 
 
 def day_fingerprint() -> str:
