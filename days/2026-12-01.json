@@ -1,0 +1,16 @@
+{
+  "format": "public_day",
+  "version": "1.0",
+  "day": "2026-12-01",
+  "events": [
+    {
+      "time": "15:00",
+      "country": "US",
+      "name": "ISM Manufacturing PMI + JOLTS Job Openings"
+    }
+  ],
+  "words": {
+    "en": "A Tuesday that ended almost where it began for bitcoin. In the night came the largest hour of the day, a strong rise, as headlines spoke of slower factory growth in China and of a dollar supported by risks around artificial intelligence and the Fed. The morning added more, while inflation in the euro zone eased but a December rate hike there still looked likely. In the early afternoon came a fall, as large Wall Street firms said they expected the Fed to raise rates next year and a Bank of England official said another hike might be needed. The US factory survey and the job openings both came out stronger than expected; the hour after them brought a fall, as headlines said US Treasury yields had climbed and bets on a Fed rate hike stayed alive. Late in the evening came one more drop. Next on the calendar: the US services survey on Thursday and the US jobs report on Friday.",
+    "bg": "Вторник, който завърши почти там, откъдето започна, за биткойна. През нощта дойде най-силният час на деня — силно покачване, докато заглавията говореха за по-бавен растеж на индустрията в Китай и за долар, подкрепян от рисковете около изкуствения интелект и Фед. Сутринта добави още, докато инфлацията в еврозоната се забави, но повишение на лихвите там през декември все още изглеждаше вероятно. В ранния следобед дойде спад, докато големите финансови къщи на Уолстрийт казаха, че очакват Фед да вдигне лихвите догодина, а представител на Английската централна банка каза, че може да е нужно още едно повишение. Проучването на индустрията и свободните работни места в САЩ излязоха по-силни от очакваното; часът след тях донесе спад, докато заглавията казваха, че доходността на американските държавни облигации се е покачила и залозите за повишение на лихвите от Фед остават живи. Късно вечерта дойде още един спад. Следва в календара: проучването на услугите в САЩ в четвъртък и докладът за заетостта в САЩ в петък."
+  }
+}
