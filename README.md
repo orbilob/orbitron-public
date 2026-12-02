@@ -44,12 +44,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/board-dark.svg">
-  <img src="assets/board-light.svg" alt="ORBITRON — state of the build: 44 working or proven, 14 partial, 2 not built, 12 decisions taken, 2 validated patterns" width="880">
+  <img src="assets/board-light.svg" alt="ORBITRON — state of the build: 43 working or proven, 15 partial, 2 not built, 12 decisions taken, 2 validated patterns" width="880">
 </picture>
 
-**44** working or proven &nbsp;·&nbsp; **14** partial &nbsp;·&nbsp; **2** not built &nbsp;·&nbsp; **12** decisions taken &nbsp;·&nbsp; **2** validated patterns
+**43** working or proven &nbsp;·&nbsp; **15** partial &nbsp;·&nbsp; **2** not built &nbsp;·&nbsp; **12** decisions taken &nbsp;·&nbsp; **2** validated patterns
 
-<sub>Generated from the project's live board on 2026-11-26 — not written by hand. The bar spans all 75 tracked rows; its unfilled tail is work that is deferred, archived or deliberately closed.</sub>
+<sub>Generated from the project's live board on 2026-12-02 — not written by hand. The bar spans all 75 tracked rows; its unfilled tail is work that is deferred, archived or deliberately closed.</sub>
 
 &nbsp;
 
