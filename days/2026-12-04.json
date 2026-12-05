@@ -1,0 +1,21 @@
+{
+  "format": "public_day",
+  "version": "1.0",
+  "day": "2026-12-04",
+  "events": [
+    {
+      "time": "13:30",
+      "country": "US",
+      "name": "Non-Farm Employment Change + Unemployment Rate + Average Hourly Earnings m/m"
+    },
+    {
+      "time": "15:00",
+      "country": "US",
+      "name": "Prelim UoM Consumer Sentiment + Inflation Expectations"
+    }
+  ],
+  "words": {
+    "en": "A second heavy day, a Friday, deeper than the first: bitcoin ended far below where it began, with only a few rising hours. In the night headlines spoke of fears around encryption and data security, and India's central bank surprised with a large rate hike. In the morning a headline said bitcoin had fallen to its lowest level in more than two years, as risks around artificial intelligence and higher rates weighed on it. Three strong rises broke the fall in the morning and around midday, the last as a headline said money was pouring into US money market funds on expectations of Fed rate hikes. The US jobs report showed that the economy had unexpectedly lost jobs in November while unemployment fell; the hour after it brought a fall, as a headline said the Fed was still expected to raise rates next week. The consumer sentiment survey followed, with another falling hour. In the evening a large bank warned of weaknesses in bitcoin and cut its forecasts, and the price slipped below a round level the headlines marked. The largest hour of the day came late in the evening, a deep fall, as other large cryptocurrencies fell sharply too, and the last hour swung wider than any other. Next on the calendar: the coming week's events are yet to be announced.",
+    "bg": "Втори тежък ден, петък, по-дълбок от първия: биткойнът завърши далеч под мястото, откъдето започна, само с няколко покачващи се часа. През нощта заглавията говореха за страхове около криптирането и сигурността на данните, а централната банка на Индия изненада с голямо повишение на лихвите. Сутринта едно заглавие каза, че биткойнът е паднал до най-ниското си ниво от повече от две години, под тежестта на рисковете около изкуствения интелект и по-високите лихви. Три силни покачвания прекъснаха спада сутринта и около обед, последното — докато едно заглавие казваше, че парите се изсипват в американските фондове на паричния пазар заради очакванията за повишение на лихвите от Фед. Докладът за заетостта в САЩ показа, че икономиката неочаквано е загубила работни места през ноември, докато безработицата е спаднала; часът след него донесе спад, докато едно заглавие казваше, че Фед все още се очаква да вдигне лихвите следващата седмица. Проучването на потребителските нагласи дойде след това, с още един падащ час. Вечерта голяма банка предупреди за слабости в биткойна и сряза прогнозите си, а цената се плъзна под едно кръгло ниво, което заглавията отбелязаха. Най-силният час на деня дойде късно вечерта — дълбок спад, докато и други големи криптовалути падаха рязко, а последният час се люшна по-широко от всеки друг. Следва в календара: събитията на следващата седмица все още не са обявени."
+  }
+}
