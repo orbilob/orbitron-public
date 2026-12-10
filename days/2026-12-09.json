@@ -1,0 +1,21 @@
+{
+  "format": "public_day",
+  "version": "1.0",
+  "day": "2026-12-09",
+  "events": [
+    {
+      "time": "19:00",
+      "country": "US",
+      "name": "FOMC — rate decision + statement + economic projections"
+    },
+    {
+      "time": "19:30",
+      "country": "US",
+      "name": "FOMC — press conference"
+    }
+  ],
+  "words": {
+    "en": "The Fed's day: bitcoin ended far above where it began, in one of the widest days of the month, and every hour but six swung wide. In the night New Zealand's central bank raised its rates and hinted at more, and a rising hour came; the next hour fell strongly as Asian shares dipped on tech losses, and the one after rose again. In the morning the governor of the Bank of Japan vowed to keep raising rates, and then came the sharpest and the busiest minute of the day, inside a strong rising hour. Two more rising hours followed by noon, and around midday, beside headlines that the Fed was poised to raise its rates, came the largest hour of the day, a strong rise; another strong rise came in the early afternoon. Canada's central bank raised its rates in the afternoon, and before the decision the US House approved a bill to avert a government shutdown. Then the Fed raised its rates by a quarter point, all its members in favour, and its members pointed to two more hikes next year: the hour of the decision was the widest of the day and fell strongly, a sharp falling minute and a sharp rising one inside its first ten minutes, and another sharp fall during the press conference. Late in the evening central banks in the Gulf raised their rates after the Fed, and a strong rising hour came. Next on the calendar: US inflation on Thursday.",
+    "bg": "Денят на Фед: биткойнът завърши далеч над мястото, откъдето започна, в един от най-широките дни на месеца, а всички часове без шест се люшкаха широко. През нощта централната банка на Нова Зеландия вдигна лихвите си и намекна за още, и дойде покачващ се час; следващият час падна силно, докато азиатските акции слизаха заради загуби при технологичните компании, а този след него пак се качи. Сутринта управителят на централната банка на Япония обеща да продължи да вдига лихвите, а после дойде най-рязката и най-оживената минута на деня, в силен покачващ се час. До обед последваха още два покачващи се часа, а около обед, до заглавия, че Фед се готви да вдигне лихвите си, дойде най-силният час на деня — силно покачване; още едно силно покачване дойде в ранния следобед. Следобед централната банка на Канада вдигна лихвите си, а преди решението Камарата на представителите на САЩ прие закон, който предотвратява спиране на правителството. После Фед вдигна лихвите си с четвърт пункт, с гласовете на всички членове, и посочи още две вдигания догодина: часът на решението беше най-широкият на деня и падна силно — рязка падаща и рязка покачваща се минута в първите му десет минути и още едно рязко падане по време на пресконференцията. Късно вечерта централните банки в Персийския залив вдигнаха лихвите си след Фед и дойде силен покачващ се час. Следва в календара: инфлацията в САЩ в четвъртък."
+  }
+}
