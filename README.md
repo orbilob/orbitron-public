@@ -81,10 +81,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/patterns-dark.svg">
-  <img src="assets/patterns-light.svg" alt="Named pattern classes: Madriu —, Xolotl —, Hypatia —, Awohali —, Draugr 0.6 · Draugr-L 0.3">
+  <img src="assets/patterns-light.svg" alt="Named pattern classes: Madriu —, Xolotl —, Hypatia —, Awohali —, Draugr 0.6 · Draugr-L 0.4">
 </picture>
 
-**Madriu** — &nbsp;·&nbsp; **Xolotl** — &nbsp;·&nbsp; **Hypatia** — &nbsp;·&nbsp; **Awohali** — &nbsp;·&nbsp; **Draugr** 0.6 · Draugr-L 0.3
+**Madriu** — &nbsp;·&nbsp; **Xolotl** — &nbsp;·&nbsp; **Hypatia** — &nbsp;·&nbsp; **Awohali** — &nbsp;·&nbsp; **Draugr** 0.6 · Draugr-L 0.4
 
 <sub>Named after real exoplanets — one planet, one class. Five classes are designed; the first is measured and runs live with two templates, each validated on hours it had never seen — they warn of the hours that move, not of where they go — and what each one looks for is not published. **The project is in active development.**</sub>
 
