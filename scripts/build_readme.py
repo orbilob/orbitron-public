@@ -470,9 +470,10 @@ Then four stages: {', '.join(chain['stages'])}." width="880">
 {names}
 
 <sub>Named after real exoplanets — one planet, one class. \
-{spelled(count)} classes are designed; the first is measured and runs live with \
-two templates: Draugr 0.6, validated on hours it had never seen, and Draugr-L 0.4, \
-still under observation — they warn of the hours that move, not of where they go — and what each one looks for is not published. **The project is in active development.**</sub>
+{spelled(count)} classes are designed; three run live. Draugr 0.6 is validated on \
+hours it had never seen — it warns of the hours that move, not of where they go. \
+Madriu 0.1 and Xolotl 0.1 are under observation: nothing about them is proven yet. \
+What each one looks for is not published. **The project is in active development.**</sub>
 
 </div>
 {END}"""

@@ -44,12 +44,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/board-dark.svg">
-  <img src="assets/board-light.svg" alt="ORBITRON — state of the build: 44 working or proven, 14 partial, 2 not built, 17 decisions taken, 1 validated pattern" width="880">
+  <img src="assets/board-light.svg" alt="ORBITRON — state of the build: 44 working or proven, 14 partial, 2 not built, 18 decisions taken, 1 validated pattern" width="880">
 </picture>
 
-**44** working or proven &nbsp;·&nbsp; **14** partial &nbsp;·&nbsp; **2** not built &nbsp;·&nbsp; **17** decisions taken &nbsp;·&nbsp; **1** validated pattern
+**44** working or proven &nbsp;·&nbsp; **14** partial &nbsp;·&nbsp; **2** not built &nbsp;·&nbsp; **18** decisions taken &nbsp;·&nbsp; **1** validated pattern
 
-<sub>Generated from the project's live board on 2026-12-24 — not written by hand. The bar spans all 80 tracked rows; its unfilled tail is work that is deferred, archived or deliberately closed.</sub>
+<sub>Generated from the project's live board on 2026-12-26 — not written by hand. The bar spans all 82 tracked rows; its unfilled tail is work that is deferred, archived or deliberately closed.</sub>
 
 &nbsp;
 
@@ -81,12 +81,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/patterns-dark.svg">
-  <img src="assets/patterns-light.svg" alt="Named pattern classes: Madriu —, Xolotl —, Hypatia —, Awohali —, Draugr 0.6 · Draugr-L 0.4">
+  <img src="assets/patterns-light.svg" alt="Named pattern classes: Madriu 0.1, Xolotl 0.1, Hypatia —, Awohali —, Draugr 0.6">
 </picture>
 
-**Madriu** — &nbsp;·&nbsp; **Xolotl** — &nbsp;·&nbsp; **Hypatia** — &nbsp;·&nbsp; **Awohali** — &nbsp;·&nbsp; **Draugr** 0.6 · Draugr-L 0.4
+**Madriu** 0.1 &nbsp;·&nbsp; **Xolotl** 0.1 &nbsp;·&nbsp; **Hypatia** — &nbsp;·&nbsp; **Awohali** — &nbsp;·&nbsp; **Draugr** 0.6
 
-<sub>Named after real exoplanets — one planet, one class. Five classes are designed; the first is measured and runs live with two templates: Draugr 0.6, validated on hours it had never seen, and Draugr-L 0.4, still under observation — they warn of the hours that move, not of where they go — and what each one looks for is not published. **The project is in active development.**</sub>
+<sub>Named after real exoplanets — one planet, one class. Five classes are designed; three run live. Draugr 0.6 is validated on hours it had never seen — it warns of the hours that move, not of where they go. Madriu 0.1 and Xolotl 0.1 are under observation: nothing about them is proven yet. What each one looks for is not published. **The project is in active development.**</sub>
 
 </div>
 <!-- board:end -->
