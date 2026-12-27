@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Assemble the public page, and refuse it when it would say something it must not.
 
-Why a build step at all: the page reads board.json, chain.json and patterns.json —
-the same three files the README is drawn from. Copying them into the site by hand
-would make a second copy that drifts on the next export. So the site is ASSEMBLED
+Why a build step at all: the page reads board.json, the same file the README is
+drawn from. Copying it into the site by hand would make a second copy that drifts
+on the next export. So the site is ASSEMBLED
 from the repository on every deploy, and the data has one home: the root.
 
 Why the checks live here and run from check_vault.py: the page is the most visible
 thing the project publishes, and the only one in two languages. A guard that reads
 only Markdown would let the page leak in Bulgarian what the vault refuses in
-English. So the page is held to the same withheld vocabulary — in both languages —
-and to one more rule of its own: every piece of English text has a Bulgarian line,
+English. So the page is held to the same withheld vocabulary — in both languages,
+less the few words PAGE_ALLOWS names — and to one more rule of its own: every piece of English text has a Bulgarian line,
 and every Bulgarian line answers to a piece of English text. A translation that
 quietly falls behind is a page that tells two audiences two different things.
 
@@ -38,7 +38,7 @@ OUT = ROOT / "_site"
 PAGE = SITE / "index.html"
 BULGARIAN = SITE / "i18n" / "bg.json"
 LINKS = SITE / "links.json"
-DATA = ("board", "chain", "patterns")
+DATA = ("board",)
 DAYS = ROOT / "days"
 
 # ---------------------------------------------------------------- the daily report
@@ -115,6 +115,20 @@ WITHHELD_BG = {
     r"книга(та)? на поръчките": "execution vocabulary",
 }
 
+# The words the page itself may use since 2026-12-27, and nothing else may: not
+# the vault's Markdown, not a day of the report. The page shows the paper trades
+# with their seals, and a trade that anyone can check has to be called by its
+# name (operator, 2026-12-27; the private vault, D13 and D25). Everything that
+# names access, and leverage, scalp and broker, stays withheld here too.
+# Each line is a pattern of WITHHELD or WITHHELD_BG, letter for letter.
+PAGE_ALLOWS = (
+    r"\bfreqtrade\b",
+    r"\btrade[sd]?\b",
+    r"\bexchange\b",
+    r"\bсделк\w*",
+    r"\bборс\w*",
+)
+
 # The files of the page that carry words a reader can see or a crawler can read.
 TEXT_SUFFIXES = {".html", ".js", ".css", ".json"}
 
@@ -168,13 +182,6 @@ def english_keys() -> tuple[dict[str, str], list[str]]:
     return parser.english, sorted(set(parser.twice))
 
 
-def pillar_lines() -> dict[str, str]:
-    """The one line under each pillar — owned by build_readme.py, which draws it too."""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import build_readme  # noqa: E402
-    return dict(build_readme.PILLAR_LINE)
-
-
 def check(withheld_en: dict[str, str]) -> list[str]:
     """Everything wrong with the page, one line each. Empty means publishable."""
     findings: list[str] = []
@@ -189,19 +196,11 @@ def check(withheld_en: dict[str, str]) -> list[str]:
     except (OSError, json.JSONDecodeError) as e:
         return [f"{BULGARIAN.relative_to(ROOT)}: not readable as JSON — {e}"]
 
-    chain = json.loads((ROOT / "chain.json").read_text(encoding="utf-8"))
-    pillars = {f"pillar.{p['name']}" for p in chain["pillars"]} | {
-        f"pillar.{name}" for name in pillar_lines()
-    }
-
     # 1 — every English text has its Bulgarian line, and the other way round
     for key in sorted(english):
         if not str(bulgarian.get(key, "")).strip():
             findings.append(f"site/i18n/bg.json: no Bulgarian for \"{key}\"")
-    for key in sorted(pillars):
-        if not str(bulgarian.get(key, "")).strip():
-            findings.append(f"site/i18n/bg.json: no Bulgarian line under the pillar \"{key}\"")
-    for key in sorted(set(bulgarian) - set(english) - pillars):
+    for key in sorted(set(bulgarian) - set(english)):
         findings.append(f"site/i18n/bg.json: \"{key}\" answers to no text on the page")
 
     # 2 — a sentence that carries a number carries it in both languages
@@ -215,11 +214,16 @@ def check(withheld_en: dict[str, str]) -> list[str]:
 
     # 3 — the withheld vocabulary, in English and in Bulgarian, over every file of the page
     rules = {**withheld_en, **WITHHELD_BG}
+    for pattern in PAGE_ALLOWS:
+        if pattern not in rules:
+            findings.append(f"scripts/build_site.py: PAGE_ALLOWS lets through {pattern!r}, "
+                            "which no list withholds")
+    page_rules = {pattern: why for pattern, why in rules.items() if pattern not in PAGE_ALLOWS}
     for path in sorted(SITE.rglob("*")):
         if not path.is_file() or path.suffix not in TEXT_SUFFIXES:
             continue
         text = path.read_text(encoding="utf-8")
-        for pattern, why in rules.items():
+        for pattern, why in page_rules.items():
             for match in re.finditer(pattern, text, re.IGNORECASE):
                 line = text.count("\n", 0, match.start()) + 1
                 findings.append(
@@ -239,7 +243,7 @@ def check(withheld_en: dict[str, str]) -> list[str]:
                 "the text between them is read as CSS"
             )
 
-    # 5 — the daily report: the pinned shape, then every day
+    # 5 — the daily report: the pinned shape, then every day, held to the whole list
     if day_fingerprint() != DAY_FINGERPRINT:
         findings.append(f"scripts/build_site.py: the day format's shape changed — fingerprint "
                         f"{day_fingerprint()}, pinned {DAY_FINGERPRINT}. Change the pin here, in "
@@ -256,8 +260,10 @@ def check(withheld_en: dict[str, str]) -> list[str]:
         if not str(link.get("url", "")).startswith("https://"):
             findings.append(f"site/links.json: \"{link.get('name')}\" is not an https:// address")
 
-    # 7 — the page's script: one name, one thing
+    # 7 — the page's script: one name, one thing; and every text it places exists
     findings.extend(check_script())
+    for key in sorted(set(SCRIPT_KEY.findall(SCRIPT.read_text(encoding="utf-8"))) - set(english)):
+        findings.append(f"site/app.js: places \"{key}\", which is no text of the page")
     return findings
 
 
@@ -269,6 +275,7 @@ def check(withheld_en: dict[str, str]) -> list[str]:
 # operator saw the page; this keeps it caught.
 SCRIPT = SITE / "app.js"
 FUNCTION_NAME = re.compile(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(")
+SCRIPT_KEY = re.compile(r"\"((?:report|seal|why|project)\.[\w-]+)\"")
 VAR_NAME = re.compile(r"\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)")
 
 
@@ -380,7 +387,7 @@ def _image(source: Path, target: Path, width: int) -> None:
 
 
 def build() -> None:
-    """Assemble _site/ from site/, the three data files and the assets."""
+    """Assemble _site/ from site/, the data and the assets."""
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SITE, OUT, ignore=shutil.ignore_patterns("links.json"))
@@ -388,15 +395,14 @@ def build() -> None:
     for name in DATA:
         shutil.copyfile(ROOT / f"{name}.json", OUT / "data" / f"{name}.json")
     links = json.loads(LINKS.read_text(encoding="utf-8"))
-    site = {"pillar_lines": pillar_lines(), "follow": links.get("follow", [])}
+    site = {"follow": links.get("follow", [])}
     (OUT / "data" / "site.json").write_text(json.dumps(site, ensure_ascii=False, indent=2) + "\n",
                                             encoding="utf-8")
     (OUT / "data" / "days.json").write_text(json.dumps(days_for_site(), ensure_ascii=False, indent=2) + "\n",
                                             encoding="utf-8")
     assets = OUT / "assets"
     assets.mkdir()
-    _image(ROOT / "assets" / "logo.png", assets / "logo.png", 760)
-    _image(ROOT / "assets" / "signature-full.png", assets / "signature-full.png", 220)
+    _image(ROOT / "assets" / "logo.png", assets / "logo.png", 640)
     _image(ROOT / "assets" / "signature.png", assets / "icon.png", 96)
     shutil.copyfile(ROOT / "assets" / "social-preview.png", assets / "social-preview.png")
     for name in ("qr.svg", "qr.png"):          # the page shows the SVG; the PNG is for print

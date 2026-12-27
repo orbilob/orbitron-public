@@ -1,20 +1,17 @@
 <!doctype html>
 <!--
-  The public page of ORBITRON.
+  The public page of ORBITRON. Its design was approved by the operator on
+  2026-12-27 (vault, D20).
 
-  One screen, fitted to the window: on the stage the mark, the Daily Report and
-  the disclaimer; on the side, in a tone of its own, the rest of the project and
-  the links. Every entry is a link to its own address (#report, #chain …); the
-  script opens that panel full-screen, so the back button and a shared link
-  both work. Without JavaScript the panels stand below, and nothing is lost.
+  Four views, each at its own address: #home, #reports, #project, #verify. The
+  script shows one at a time; without JavaScript they stand one under another.
 
-  English lives here, once, as the page's own text: it is what a reader without
-  JavaScript and every search engine sees. Bulgarian lives in i18n/bg.json and
-  replaces it on request. A key used twice carries the same English twice —
-  scripts/build_site.py checks that, and that every key has its Bulgarian line.
+  English lives here, once, as the page's own text. Bulgarian lives in
+  i18n/bg.json and replaces it on request; scripts/build_site.py checks that
+  every key has its line in both.
 
-  Numbers are never written here. They come from board.json, chain.json and
-  patterns.json — the same files the README is drawn from.
+  The counts come from board.json, the report from days/, and the envelopes from
+  /orbitron-seals/ on the same address. Nothing is asked of a third party.
 -->
 <html lang="en">
 <head>
@@ -22,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n="meta.title">ORBITRON — we look for answers</title>
 <meta name="description" data-i18n-content="meta.description" content="A personal research project about market mechanics. We ask why a trend moved — and we write every day down, permanently.">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#070b12">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ORBITRON">
@@ -33,322 +30,166 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.png">
 <link rel="stylesheet" href="style.css">
-<script>
-  /* Before the first paint: mark the page as scripted, and choose the theme —
-     the reader's own choice if the browser kept one, else the system's. */
-  (function (root) {
-    root.classList.add("js");
-    var theme = null;
-    try { theme = localStorage.getItem("orbitron.theme"); } catch (e) {}
-    if (theme !== "light" && theme !== "dark") {
-      theme = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    }
-    root.setAttribute("data-theme", theme);
-  }(document.documentElement));
-</script>
+<script>document.documentElement.classList.add("js");</script>
 <script src="app.js" defer></script>
-<script src="sky-slot.js" defer></script>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<a class="warn" href="#project"><b data-i18n="bar.not-financial-advice">Not financial advice</b><span data-i18n="bar.personal-research-on-paper-no">Personal research on paper. No real money.</span></a>
+<header><div class="w"><a class="brand" href="#home">ORBITRON</a>
+<nav class="tabs" aria-label="Sections" data-i18n-aria="nav.label">
+<a href="#home" style="--c:#eef3f8"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span data-i18n="bar.home">Home</span></a>
+<a href="#reports"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="bar.reports">Reports</span></a>
+<a href="#project" style="--c:var(--blue)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-25 12 12)"/></svg><span data-i18n="bar.project">Project</span></a>
+<a href="#verify" style="--c:var(--green)"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></svg><span data-i18n="bar.verify">Verify</span></a>
+</nav>
+<div class="lang" role="group" aria-label="Language" data-i18n-aria="lang.label"><button id="en" aria-pressed="true">EN</button><button id="bg" aria-pressed="false">БГ</button></div></div></header>
+<main>
 
-<div class="sky" aria-hidden="true"></div>
-
-<div class="app" id="app">
-
-  <!-- THE STAGE — the three things a visitor must see: the mark, the report, the disclaimer -->
-  <main class="stage" id="main">
-
-    <header class="hero">
-      <img class="mark" src="assets/logo.png" alt="The ORBITRON mark: the Earth with two orbits, one green and one amber" data-i18n-alt="hero.logo.alt" width="640" height="675">
-      <h1>
-        <span data-i18n="hero.title">We look for answers.</span>
-        <span class="h1-sub" data-i18n="hero.question">Why did the trend move in this direction, in this market regime — and what was happening behind the scenes?</span>
-        <span class="h1-beta" data-i18n="hero.beta">Early development · working beta — what you see changes as we build.</span>
-      </h1>
-      <div class="hero-links">
-        <a class="hero-gh" href="https://github.com/orbilob/orbitron-public">
-          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          <span data-i18n="bar.github">The vault on GitHub</span>
-        </a>
-        <a class="hero-qr" href="#phone" aria-label="Open the page on your phone — the QR code, larger" data-i18n-aria="phone.open">
-          <img src="assets/qr.svg" alt="" width="296" height="296">
-          <span data-i18n="bar.phone">📱 On your phone</span>
-        </a>
-      </div>
-    </header>
-
-    <a class="report" href="#report">
-      <span class="report-head">
-        <span class="masthead">ORBITRON <b data-i18n="report.name">Daily Report</b></span>
-        <span class="edition" data-day-edition data-i18n="report.edition">No. — · first edition soon</span>
-      </span>
-      <span class="report-lede" data-i18n="report.lede">One day, in words: what happened, what was known, and the scheduled events that framed it. No prices, no forecasts.</span>
-      <span class="report-body">
-        <span class="words" data-day-words><span data-i18n="report.soon">The first edition is being written — it appears here on the day it is approved.</span></span>
-        <span class="events" data-day-events></span>
-      </span>
-      <!-- Announced, not published: the maps themselves wait for a decision of their own (vault, D20) -->
-      <span class="soon">
-        <span class="soon-top">
-          <b class="soon-badge" data-i18n="report.coming">Coming soon</b>
-          <span class="soon-lenses"><i>FA</i><i>TA</i><i data-i18n="report.coming.sentiment">Sentiment</i></span>
-        </span>
-        <span class="soon-text" data-i18n="report.coming.text">The market picture before and after each event from the economic calendar and each top breaking news story — what was known, and how the trend moved.</span>
-      </span>
-      <span class="report-foot">
-        <span class="tag" data-i18n="report.tag">Every day · free · no advice</span>
-        <span class="open" data-i18n="report.open">Open the report →</span>
-      </span>
-    </a>
-
-    <a class="warn" href="#disclaimer">
-      <span class="warn-icon" aria-hidden="true">⚠️</span>
-      <span class="warn-text">
-        <b data-i18n="disc.lead">ORBITRON is personal research. Nothing here is financial advice.</b>
-        <span data-i18n="warn.sub">No signals sold, no money managed for anyone, no profitability claimed anywhere.</span>
-      </span>
-      <span class="open" data-i18n="strip.more">The full disclaimer →</span>
-    </a>
-  </main>
-
-  <!-- THE SIDE — the rest of the project and the links, in a tone of their own -->
-  <aside class="side" aria-label="The project at a glance" data-i18n-aria="bento.label">
-    <div class="side-top">
-      <a class="brand" href="#" aria-label="ORBITRON">
-        <img src="assets/icon.png" alt="" width="30" height="30">
-        <span>ORBITRON</span>
-      </a>
-      <div class="side-tools">
-        <button type="button" class="theme" aria-label="Switch the theme" data-i18n-aria="theme.switch"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
-        <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang.label">
-          <button type="button" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="bg" aria-pressed="false">БГ</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- A small window into the sky, drawn by sky-slot.js; without the script it is not shown -->
-    <div class="sky-slot" aria-hidden="true"></div>
-
-    <nav class="items">
-      <a class="item" href="#idea">
-        <span class="item-n">2</span>
-        <span class="item-body"><span class="eyebrow" data-i18n="idea.eyebrow">The idea</span><span class="item-t" data-i18n="tile.idea.t">We ask why — and write it down</span></span>
-        <span class="go" aria-hidden="true">→</span>
-      </a>
-      <a class="item" href="#archive">
-        <span class="item-n">3</span>
-        <span class="item-body"><span class="eyebrow" data-i18n="archive.eyebrow">The part that matters most</span><span class="item-t" data-i18n="tile.archive.t">The eternal archive</span></span>
-        <span class="go" aria-hidden="true">→</span>
-      </a>
-      <a class="item" href="#build">
-        <span class="item-n">4</span>
-        <span class="item-body">
-          <span class="eyebrow" data-i18n="build.eyebrow">State of the build</span>
-          <span class="mini-stats">
-            <span class="ms working"><b data-board="working">·</b><i data-i18n="build.working">working or proven</i></span>
-            <span class="ms partial"><b data-board="partial">·</b><i data-i18n="build.partial">partial</i></span>
-            <span class="ms validated"><b data-board="validated_patterns">·</b><i data-i18n="build.validated">validated patterns</i></span>
-          </span>
-        </span>
-        <span class="go" aria-hidden="true">→</span>
-      </a>
-      <a class="item" href="#chain">
-        <span class="item-n">5</span>
-        <span class="item-body"><span class="eyebrow" data-i18n="chain.eyebrow">The chain</span><span class="mini-chain" id="mini-chain"></span><span class="mini-planets" id="mini-planets"></span></span>
-        <span class="go" aria-hidden="true">→</span>
-      </a>
-      <a class="item" href="#method">
-        <span class="item-n">6</span>
-        <span class="item-body"><span class="eyebrow" data-i18n="method.eyebrow">How we work</span><span class="item-t" data-i18n="method.title">The part most projects skip</span></span>
-        <span class="go" aria-hidden="true">→</span>
-      </a>
-    </nav>
-
-    <div class="links">
-      <a href="https://github.com/orbilob/orbitron-public/blob/main/01%20%E2%80%94%20THE%20IDEA/Why%20this%20exists.md" data-i18n="bar.why">Why this exists</a>
-      <span class="follow-bar" id="follow-bar"></span>
-    </div>
-
-    <p class="side-foot"><span data-i18n="foot.made">Idea, direction and supervision: orbilob · built with Claude Code.</span> <span data-i18n="foot.license">Licensed under CC BY-NC 4.0 — read it, share it, quote it with credit; don't sell it.</span> <span data-i18n="foot.privacy">No cookies, no trackers, no third-party requests.</span></p>
-  </aside>
-
+<section id="v-home"><div class="w">
+<div class="hero">
+<img src="assets/logo.png" width="640" height="675" alt="The ORBITRON mark: the Earth with two orbits" data-i18n-alt="home.logo">
+<h1 data-i18n="home.we-look-for-answers">We look for answers.</h1>
+<p class="dim" data-i18n="home.why-did-the-market-move">Why did the market move that way, and what was going on behind it? We ask every day, and write the answer down.</p>
+<div class="beta"><i></i><span data-i18n="home.in-active-development-this-page">In active development. This page changes often.</span></div>
 </div>
+<div class="doors">
+<a class="door" href="#reports"><i class="orb"></i><b data-i18n="home.the-report">The report</b><span data-i18n="home.bitcoins-day-week-and-month">Bitcoin’s day, week and month, in words.</span><em id="latest"></em></a>
+<a class="door" href="#project" style="--c:var(--blue)"><i class="orb"></i><b data-i18n="home.the-orbitron-project">The ORBITRON project</b><span data-i18n="home.what-it-is-how-it">What it is, how it works, and what we don’t know yet.</span><em data-i18n="home.a-fiveminute-read">A five-minute read</em></a>
+<a class="door" href="#verify" style="--c:var(--green)"><i class="orb"></i><b data-i18n="home.check-the-trades">Check the trades</b><span data-i18n="home.every-paper-trade-is-sealed">Every paper trade is sealed before anyone knows how it ends. Don’t trust us. Check.</span><em data-i18n="home.one-tap-to-check">One tap to check</em></a>
+</div></div></section>
 
-<!-- THE PANELS — each opens full-screen from its tile -->
-<div class="panels" id="panels">
+<section id="v-reports"><div class="w">
+<div class="top"><h2 data-i18n="reports.the-report">The report</h2><p class="dim" data-i18n="reports.what-happened-and-what-was">What happened, and what was known at the time. No prices, no forecasts, no advice.</p></div>
+<div class="seg" role="tablist"><button role="tab" id="r-day" aria-controls="p-day" data-i18n="reports.day">Day</button><button role="tab" id="r-week" aria-controls="p-week" data-i18n="reports.week">Week</button><button role="tab" id="r-month" aria-controls="p-month" data-i18n="reports.month">Month</button></div>
+<div id="p-day" role="tabpanel" aria-labelledby="r-day" class="paper"><header><h3 id="date"></h3><span class="dim small" id="no"></span></header><div id="words"></div><div class="ev" id="ev"></div>
+<div class="pair"><button class="btn" id="older" data-i18n="reports.earlier">← Earlier</button><button class="btn" id="newer" data-i18n="reports.later">Later →</button></div></div>
+<div id="p-week" role="tabpanel" aria-labelledby="r-week" class="paper" hidden><h3 data-i18n="reports.the-week-on-one-screen">The week on one screen</h3><p class="dim" style="margin-block:8px 16px" data-i18n="reports.the-first-edition-is-being">The first edition is being prepared.</p>
+<ul class="plan"><li data-i18n="reports.what-changed-from-monday-to">What changed from Monday to Sunday, in five sentences.</li><li data-i18n="reports.the-day-that-mattered-most">The day that mattered most, and why.</li><li data-i18n="reports.the-events-that-were-scheduled">The events that were scheduled, and what followed them.</li><li data-i18n="reports.the-question-that-stays-open">The question that stays open.</li></ul></div>
+<div id="p-month" role="tabpanel" aria-labelledby="r-month" class="paper" hidden><h3 data-i18n="reports.the-month-read-from-the">The month, read from the start</h3><p class="dim" style="margin-block:8px 16px" data-i18n="reports.the-first-edition-is-being">The first edition is being prepared.</p>
+<ul class="plan"><li data-i18n="reports.the-markets-regime-what-kind">The market’s regime: what kind of world it was that month.</li><li data-i18n="reports.what-we-tested-what-we">What we tested, what we rejected and what survived.</li><li data-i18n="reports.what-we-built-counted-from">What we built, counted from the project’s board.</li><li data-i18n="reports.the-full-count-of-the">The full count of the paper trades, with a link to check them.</li></ul></div>
+</div></section>
 
-  <section class="panel" id="report" aria-labelledby="report-title">
-    <div class="wrap panel-in">
-      <a class="close" href="#" aria-label="Close" data-i18n-aria="ui.close">✕</a>
-      <div class="report-head big">
-        <span class="masthead">ORBITRON <b data-i18n="report.name">Daily Report</b></span>
-        <span class="edition" data-day-edition data-i18n="report.edition">No. — · first edition soon</span>
-      </div>
-      <h2 id="report-title" data-i18n="day.f.words">The day, in words</h2>
-      <div class="words big" data-day-words><p data-i18n="report.soon">The first edition is being written — it appears here on the day it is approved.</p></div>
-      <h3 class="h3-gap" data-i18n="report.events">Scheduled events · UTC</h3>
-      <ul class="events big" data-day-events></ul>
-      <nav class="editions" aria-label="Editions" data-i18n-aria="report.editions">
-        <button type="button" class="ed-prev" data-i18n="report.prev">← Earlier</button>
-        <button type="button" class="ed-next" data-i18n="report.next">Later →</button>
-      </nav>
-      <p class="note" data-i18n="day.body">Written by hand, approved by the author, published once and kept. The card carries no prices and no numbers from any data vendor — only what the project itself observed and wrote.</p>
-      <p class="report-rule" data-i18n="report.rule">The report describes a day. It never says what to buy or sell, and it makes no forecast.</p>
-      <p class="follow" hidden><span data-i18n="foot.follow">Follow the project:</span> </p>
-    </div>
-  </section>
+<section id="v-project" style="--c:var(--blue)"><div class="w">
+<div class="top"><h2 data-i18n="project.how-one-minute-of-the">How one minute of the market becomes a tested answer</h2><p class="dim" data-i18n="project.orbitron-is-a-personal-research">ORBITRON is a personal research project about what moves a market, starting with bitcoin. The material flows one way only.</p></div>
+<ol class="flow">
+<li style="--c:var(--blue)"><i class="orb"></i><div><b>ORPROBE</b><small data-i18n="project.collects">collects</small><p class="dim" data-i18n="project.takes-prices-news-and-daily">Takes prices, news and daily values every minute. It calculates nothing, so it can distort nothing.</p></div></li>
+<li style="--c:var(--green)"><i class="orb"></i><div><b>ORLAB</b><small data-i18n="project.tests">tests</small><p class="dim" data-i18n="project.measures-every-idea-against-chance">Measures every idea against chance and after costs. Most ideas fail here.</p></div></li>
+<li style="--c:var(--amber)"><i class="orb"></i><div><b>ORCORE</b><small data-i18n="project.watches">watches</small><p class="dim" data-i18n="project.runs-the-ideas-on-the">Runs the ideas on the live market, on paper, and records what happened.</p></div></li>
+<li style="--c:#c9b6ff"><i class="orb"></i><div><b data-i18n="project.the-eternal-archive">The eternal archive</b><small data-i18n="project.remembers">remembers</small><p class="dim" data-i18n="project.candles-can-be-downloaded-again">Candles can be downloaded again. The explanation of a day cannot, so it is kept for good.</p></div></li>
+</ol>
 
-  <section class="panel" id="idea" aria-labelledby="idea-title">
-    <div class="wrap panel-in">
-      <a class="close" href="#" aria-label="Close" data-i18n-aria="ui.close">✕</a>
-      <p class="eyebrow" data-i18n="hero.eyebrow">A personal research project · bitcoin first</p>
-      <h2 id="idea-title" data-i18n="hero.title2">We ask why. We write the day down — permanently.</h2>
-      <p class="sub" data-i18n="hero.lede">Not predictions, and not a system that acts on anyone's behalf. One question, asked again every single day:</p>
-      <blockquote class="question" data-i18n="hero.question">Why did the trend move in this direction, in this market regime — and what was happening behind the scenes?</blockquote>
-      <h3 class="h3-gap" data-i18n="idea.title">Three habits, kept every day</h3>
-      <div class="cards three">
-        <article class="card">
-          <span class="glyph" aria-hidden="true">?</span>
-          <h3 data-i18n="idea.ask.t">It asks why</h3>
-          <p data-i18n="idea.ask.d">What makes a move start, what sustains it, what kills it — which levers are pulled, and where capital goes when it leaves somewhere else.</p>
-        </article>
-        <article class="card">
-          <span class="glyph" aria-hidden="true">✎</span>
-          <h3 data-i18n="idea.write.t">It writes the day down</h3>
-          <p data-i18n="idea.write.d">Not only what the price did, but what the world looked like while it did it. Written once, in the moment, and kept permanently.</p>
-        </article>
-        <article class="card">
-          <span class="glyph" aria-hidden="true">✓</span>
-          <h3 data-i18n="idea.test.t">It tests — and can say no</h3>
-          <p data-i18n="idea.test.d">An answer becomes a claim that can come back negative: measured against chance, after costs, over the whole record. “No edge” counts as a result.</p>
-        </article>
-      </div>
-      <a class="more" href="https://github.com/orbilob/orbitron-public/blob/main/01%20%E2%80%94%20THE%20IDEA/Why%20this%20exists.md" data-i18n="hero.cta.why">Why this exists</a>
-    </div>
-  </section>
+<details open><summary data-i18n="project.why-we-do-it">Why we do it</summary><div class="in"><p data-i18n="project.after-every-big-move-come">After every big move come confident explanations nobody can check. We write down what was known before the outcome was, and test it afterwards.</p><p data-i18n="project.there-is-no-edge-here">“There is no edge here” is a result for us, not a failure. It saves years.</p></div></details>
 
-  <section class="panel" id="archive" aria-labelledby="archive-title">
-    <div class="wrap panel-in">
-      <a class="close" href="#" aria-label="Close" data-i18n-aria="ui.close">✕</a>
-      <p class="eyebrow" data-i18n="archive.eyebrow">The part that matters most</p>
-      <div class="big-quote" id="archive-title">
-        <p data-i18n="archive.q1">Raw candles can be re-downloaded at any time.</p>
-        <p class="accent" data-i18n="archive.q2">The explanation of a day cannot.</p>
-      </div>
-      <div class="two">
-        <p data-i18n="archive.body">Every day is recorded as a single image — the macro backdrop, the flows, the mood, what was known and what wasn't. A daily file weighs a few kilobytes; a century of them weighs less than one day of raw candles.</p>
-        <div>
-          <p data-i18n="archive.ask">It makes a question possible that cannot be asked today:</p>
-          <p class="quote-small" data-i18n="archive.q3">“Find me the days whose macro image resembles today's — how did this mechanism behave then?”</p>
-          <a class="more" href="https://github.com/orbilob/orbitron-public/blob/main/02%20%E2%80%94%20THE%20RESEARCH/The%20eternal%20archive.md" data-i18n="archive.link">The eternal archive →</a>
-        </div>
-      </div>
-    </div>
-  </section>
+<details><summary data-i18n="project.three-ways-to-look-at">Three ways to look at one market</summary><div class="in"><ul class="grid">
+<li><b data-i18n="project.technical-ta">Technical · TA</b><span class="dim" data-i18n="project.what-the-price-is-doing">What the price is doing: movement, volume, volatility. Arrives every minute.</span></li>
+<li><b data-i18n="project.fundamental-fa">Fundamental · FA</b><span class="dim" data-i18n="project.the-world-it-happens-in">The world it happens in: rates, inflation, flows, news. Arrives daily or by the calendar.</span></li>
+<li><b data-i18n="project.sentiment">Sentiment</b><span class="dim" data-i18n="project.how-people-feel-fear-greed">How people feel: fear, greed, and who is being forced out.</span></li>
+<li><b data-i18n="project.why-all-three">Why all three</b><span class="dim" data-i18n="project.the-same-chart-means-different">The same chart means different things in a different world.</span></li></ul></div></details>
 
-  <section class="panel" id="build" aria-labelledby="build-title">
-    <div class="wrap panel-in">
-      <a class="close" href="#" aria-label="Close" data-i18n-aria="ui.close">✕</a>
-      <p class="eyebrow" data-i18n="build.eyebrow">State of the build</p>
-      <h2 id="build-title" data-i18n="build.title">Counted, not claimed</h2>
-      <div class="stats">
-        <div class="stat working"><span class="n" data-board="working">·</span><span class="l" data-i18n="build.working">working or proven</span></div>
-        <div class="stat partial"><span class="n" data-board="partial">·</span><span class="l" data-i18n="build.partial">partial</span></div>
-        <div class="stat notbuilt"><span class="n" data-board="not_built">·</span><span class="l" data-i18n="build.notbuilt">not built</span></div>
-        <div class="stat decided"><span class="n" data-board="decisions">·</span><span class="l" data-i18n="build.decisions">decisions taken</span></div>
-        <div class="stat validated"><span class="n" data-board="validated_patterns">·</span><span class="l" data-i18n="build.validated">validated patterns</span></div>
-      </div>
-      <div class="rail big" role="img" aria-label="{working} working or proven, {partial} partial, {not_built} not built — of {total} tracked rows" data-i18n-aria="build.rail"></div>
-      <p class="note" data-i18n="build.note">Generated from the project's live board on {date} — not written by hand. The bar spans all {total} tracked rows; its unfilled tail is work that is deferred, archived or deliberately closed.</p>
-    </div>
-  </section>
+<details><summary data-i18n="project.the-strategy-engine-four-floors">The strategy engine: four floors</summary><div class="in"><p class="dim" data-i18n="project.a-raw-signal-climbs-four">A raw signal climbs four floors. It can fall at any of them.</p><ol class="grid stage">
+<li style="--s:var(--blue)"><i>1</i><div><b>Lost in space</b><span class="dim" data-i18n="project.a-pattern-saw-something-in">A pattern saw something in the price. Nobody knows yet what it means.</span></div></li>
+<li style="--s:var(--green)"><i>2</i><div><b>Found home</b><span class="dim" data-i18n="project.the-signal-gets-its-context">The signal gets its context: what day it is, what is known, what is coming.</span></div></li>
+<li style="--s:var(--amber)"><i>3</i><div><b>Back to school</b><span class="dim" data-i18n="project.everything-is-weighed-together-worth">Everything is weighed together: worth it, or not. This floor is still being built.</span></div></li>
+<li style="--s:#c9b6ff"><i>4</i><div><b>The proving ground</b><span class="dim" data-i18n="project.the-idea-is-tried-on">The idea is tried on the live market, on paper.</span></div></li></ol></div></details>
 
-  <section class="panel" id="chain" aria-labelledby="chain-title">
-    <div class="wrap panel-in">
-      <a class="close" href="#" aria-label="Close" data-i18n-aria="ui.close">✕</a>
-      <p class="eyebrow" data-i18n="chain.eyebrow">The chain</p>
-      <h2 id="chain-title" data-i18n="chain.title">From a sample to a recorded outcome</h2>
-      <p class="sub" data-i18n="chain.body">Three pillars, three processes each — every process named after a real exoplanet. The material flows one way: nothing goes back to the source.</p>
-      <div class="pillars" id="pillars"></div>
-      <h3 class="h3-gap" data-i18n="chain.engine">The strategy engine — four stages</h3>
-      <ol class="stages" id="stages"></ol>
-      <h3 class="h3-gap" data-i18n="patterns.title">The named pattern classes</h3>
-      <ul class="planets" id="planets"></ul>
-      <p class="note" data-i18n="patterns.note">Named after real exoplanets — one planet, one class. Five classes are designed; three run live. Draugr 0.6 is validated on hours it had never seen — it warns of the hours that move, not of where they go. Madriu 0.1 and Xolotl 0.1 are under observation: nothing about them is proven yet. What each one looks for is not published.</p>
-      <a class="more" href="https://github.com/orbilob/orbitron-public/blob/main/04%20%E2%80%94%20THE%20ENGINEERING/The%20chain%20of%20three.md" data-i18n="chain.link">How the chain works →</a>
-    </div>
-  </section>
+<details><summary data-i18n="project.the-five-hunters">The five hunters</summary><div class="in"><p class="dim" data-i18n="project.each-class-of-patterns-carries">Each class of patterns carries the name of a real planet outside our solar system.</p><ul class="grid hunt">
+<li style="--c:var(--amber)"><i class="orb"></i><div><b>Draugr</b><span class="dim" data-i18n="project.the-core-warns-of-hours">The core. Warns of hours when the market will move, not which way. Validated on hours it had never seen.</span></div></li>
+<li style="--c:var(--green)"><i class="orb"></i><div><b>Madriu</b><span class="dim" data-i18n="project.the-green-wave-upward-under">The green wave, upward. Under observation: nothing proven yet.</span></div></li>
+<li style="--c:var(--red)"><i class="orb"></i><div><b>Xolotl</b><span class="dim" data-i18n="project.the-red-wave-downward-under">The red wave, downward. Under observation: nothing proven yet.</span></div></li>
+<li style="--c:#7b8a9c"><i class="orb"></i><div><b>Hypatia · Awohali</b><span class="dim" data-i18n="project.they-have-a-name-and">They have a name and a task, but no pattern yet.</span></div></li></ul></div></details>
 
-  <section class="panel" id="method" aria-labelledby="method-title">
-    <div class="wrap panel-in">
-      <a class="close" href="#" aria-label="Close" data-i18n-aria="ui.close">✕</a>
-      <p class="eyebrow" data-i18n="method.eyebrow">How we work</p>
-      <h2 id="method-title" data-i18n="method.title">The part most projects skip</h2>
-      <div class="cards four">
-        <article class="card">
-          <h3 data-i18n="tile.method.1">Every decision has a date and a reason</h3>
-          <p data-i18n="method.decisions.d">Recorded so it can be reopened on its merits — never defended out of habit.</p>
-        </article>
-        <article class="card">
-          <h3 data-i18n="tile.method.2">Every claim carries a label</h3>
-          <p data-i18n="method.labels.d">✅ verified · 🟡 claimed · ⚫ unknown — and every document ends with what it does not claim.</p>
-        </article>
-        <article class="card">
-          <h3 data-i18n="tile.method.3">One statement, one place</h3>
-          <p data-i18n="method.one.d">When a fact changes, it is rewritten where it lives, and everything else points to it.</p>
-        </article>
-        <article class="card">
-          <h3 data-i18n="tile.method.4">Guards, not good intentions</h3>
-          <p data-i18n="method.guards.d">Scripts refuse a change when the record contradicts itself. This page is checked by one too.</p>
-        </article>
-      </div>
-      <p class="made" data-i18n="method.ai">Built with Claude Code, under the idea, direction and supervision of the author — orbilob. The agent reads, drafts and implements under the project's own written rules.</p>
-      <a class="more" href="https://github.com/orbilob/orbitron-public/blob/main/05%20%E2%80%94%20HOW%20WE%20WORK/Working%20with%20an%20AI%20agent.md" data-i18n="method.link">Working with an AI agent →</a>
-    </div>
-  </section>
+<details><summary data-i18n="project.how-a-paper-trade-happens">How a paper trade happens</summary><div class="in"><ol class="steps" style="margin-bottom:0">
+<li><p data-i18n="project.a-hunter-sees-its-moment">A hunter sees its moment and signals.</p></li>
+<li><p data-i18n="project.the-risk-is-set-before">The risk is set before the entry: where the stop is, where the target is, how long we wait.</p></li>
+<li><p data-i18n="project.the-bot-opens-the-trade">The bot opens the trade on paper, at the live price of Kraken Futures.</p></li>
+<li><p data-i18n="project.within-a-minute-or-two">Within a minute or two the trade is sealed.</p></li>
+<li><p data-i18n="project.it-closes-at-the-target">It closes at the target, at the stop, or when time runs out. The result is recorded, losses included.</p></li></ol><a href="#verify" data-i18n="project.check-the-trades">Check the trades →</a></div></details>
 
-  <section class="panel" id="phone" aria-labelledby="phone-title">
-    <div class="wrap panel-in">
-      <a class="close" href="#" aria-label="Close" data-i18n-aria="ui.close">✕</a>
-      <div class="phone">
-        <h2 id="phone-title" data-i18n="phone.title">Open it on your phone</h2>
-        <p class="lead" data-i18n="phone.lead">Point the phone's camera at the code — it offers the link. No app, nothing to install.</p>
-        <img class="qr" src="assets/qr.svg" alt="A QR code with the address of this page" data-i18n-alt="phone.alt" width="296" height="296">
-        <p class="addr"><a href="https://orbilob.github.io/orbitron-public/">orbilob.github.io/orbitron-public</a></p>
-      </div>
-    </div>
-  </section>
+<details><summary data-i18n="project.the-tools-we-use">The tools we use</summary><div class="in"><p class="dim" data-i18n="project.the-rule-any-outside-tool">The rule: any outside tool can be unplugged. If the project stops without it, we were using it wrong.</p><ul class="grid">
+<li><b>freqtrade</b><span class="dim" data-i18n="project.the-hand-an-opensource-bot">The hand. An open-source bot that opens and closes the paper trades. The decisions are not its own.</span></li>
+<li><b>Python · SQLite</b><span class="dim" data-i18n="project.the-head-and-the-memory">The head and the memory: the calculations and the archive.</span></li>
+<li><b>Claude Code</b><span class="dim" data-i18n="project.writes-the-code-under-written">Writes the code under written rules. A person decides and approves every change.</span></li>
+<li><b>GitHub</b><span class="dim" data-i18n="project.keeps-the-public-record-this">Keeps the public record, this page and the seals.</span></li></ul></div></details>
 
-  <section class="panel" id="disclaimer" aria-labelledby="disc-title">
-    <div class="wrap panel-in">
-      <a class="close" href="#" aria-label="Close" data-i18n-aria="ui.close">✕</a>
-      <div class="disclaimer">
-        <h2 id="disc-title" data-i18n="disc.title">Disclaimer</h2>
-        <p class="lead" data-i18n="disc.lead">ORBITRON is personal research. Nothing here is financial advice.</p>
-        <ul>
-          <li data-i18n="disc.1">It does not sell signals, subscriptions or a course.</li>
-          <li data-i18n="disc.2">It does not manage anyone else's money, and never will.</li>
-          <li data-i18n="disc.3">No claim of profitability is made anywhere. The measure of success at this stage is honesty, not return.</li>
-          <li data-i18n="disc.4">Any numbers you find are illustrations of method, not a track record.</li>
-          <li data-i18n="disc.5">Large parts of what is described are designed, not built — and the documents say so.</li>
-          <li data-i18n="disc.6">ORBITRON speaks only through this page and its repository on GitHub. Anyone who offers signals, investments or help in the name of ORBITRON or its author is not us — do not send them money or personal data.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+<details><summary data-i18n="project.where-we-stand">Where we stand</summary><div class="in"><div class="bars">
+<div style="--s:var(--green)"><b data-board="working">·</b><i data-bar="working"></i><span data-i18n="project.parts-working-or-proven">parts working or proven</span></div>
+<div style="--s:var(--amber)"><b data-board="partial">·</b><i data-bar="partial"></i><span data-i18n="project.parts-partly-there">parts partly there</span></div>
+<div style="--s:#7b8a9c"><b data-board="not_built">·</b><i data-bar="not_built"></i><span data-i18n="project.parts-not-built-yet">parts not built yet</span></div>
+<div style="--s:var(--blue)"><b data-board="validated_patterns">·</b><i data-bar="validated_patterns"></i><span data-i18n="project.validated-pattern">validated pattern</span></div></div><p class="small dim" data-i18n="project.counted">Counted from the project’s board on {date}.</p></div></details>
 
-</div>
+<details><summary data-i18n="project.what-we-do-not-claim">What we do not claim</summary><div class="in"><ul class="plan">
+<li data-i18n="project.that-we-are-profitable-that">That we are profitable. That claim is made nowhere here.</li>
+<li data-i18n="project.that-we-know-where-the">That we know where the market goes next.</li>
+<li data-i18n="project.that-the-trades-use-real">That the trades use real money. They are on paper.</li>
+<li data-i18n="project.we-sell-no-signals-courses">We sell no signals, courses or subscriptions, and manage nobody’s money. Anyone offering them in our name is not us.</li></ul></div></details>
+<p style="padding-block:24px"><a href="https://github.com/orbilob/orbitron-public" data-i18n="project.the-whole-public-record-on">The whole public record on GitHub →</a></p>
+</div></section>
 
-
-<!-- Words the script places into drawn parts of the page. Hidden: they are read, not shown. -->
+<section id="v-verify" style="--c:var(--green)"><div class="w">
+<div class="top"><h2 data-i18n="verify.dont-trust-us-check">Don’t trust us. Check.</h2><p class="dim" data-i18n="verify.pick-a-trade-and-press">Pick a trade and press the button. The check runs in your browser, not on our side.</p></div>
+<p class="state" id="state" role="status" data-i18n="seal.loading">Reading the envelopes…</p>
+<div class="two"><div>
+<div class="pick" id="pick" aria-label="Trades" data-i18n-aria="verify.trades"></div>
+<div class="env" id="env" hidden><div class="flap"><h3 id="e-t"></h3><span class="small" id="e-s"></span></div><div class="body">
+<div class="facts" id="facts"></div>
+<div><span class="small dim" data-i18n="verify.the-seal-published-at-the">The seal, published at the opening</span><div class="hash" id="h1"></div><p class="small dim" id="stamps"></p></div>
+<div class="pair" id="act" style="margin:0"><button class="btn full" id="go" data-i18n="verify.check-it">Check it</button><button class="btn" id="cheat" data-i18n="verify.try-to-cheat">Try to cheat</button></div>
+<div id="res" role="status"></div>
+<div id="h2w" hidden><span class="small dim" data-i18n="verify.calculated-just-now-in-your">Calculated just now in your browser</span><div class="hash" id="h2"></div></div>
+<a id="candles" data-i18n="verify.krakens-own-candles-for-those">Kraken’s own candles for those minutes →</a>
+<details id="inside" style="border-bottom:0"><summary style="font-size:16px;min-height:50px" data-i18n="verify.the-exact-text-in-the">The exact text in the envelope</summary><div class="hash" id="raw"></div></details>
+</div></div></div>
+<div><p class="more"><a href="https://github.com/orbilob/orbitron-seals" data-i18n="verify.all-the-envelopes-on-github">All the envelopes on GitHub →</a><br><a href="https://github.com/orbilob/orbitron-seals#check-it-yourself" data-i18n="verify.check-the-signed-time-too">Check the signed time too →</a></p><h3 data-i18n="verify.how-the-seal-works">How the seal works</h3><ol class="steps">
+<li><p data-i18n="verify.the-bot-opens-a-paper">The bot opens a paper trade. Its record goes into an envelope.</p></li>
+<li><p data-i18n="verify.at-once-we-publish-only">At once we publish only the seal: 64 characters that give away neither direction nor price.</p></li>
+<li><p data-i18n="verify.two-outside-services-stamp-the">Two outside services stamp the time. We cannot move it back.</p></li>
+<li><p data-i18n="verify.when-the-day-is-over">When the day is over, we open the envelope. Change one digit and the seal no longer fits.</p></li></ol>
+<div class="no"><h3 data-i18n="verify.losses-cannot-disappear">Losses cannot disappear</h3><p class="dim" data-i18n="verify.envelopes-are-numbered-and-each">Envelopes are numbered, and each carries the seal of the one before. If one is missing, it shows.</p></div>
+<div class="no"><h3 data-i18n="verify.what-this-does-not-prove">What this does not prove</h3><ul class="plan">
+<li data-i18n="verify.that-a-real-order-would">That a real order would have been filled at the same price.</li>
+<li data-i18n="verify.that-no-other-bot-runs">That no other bot runs somewhere without us saying so.</li>
+<li data-i18n="verify.anything-about-the-trades-before">Anything about the trades before the first seal.</li>
+<li data-i18n="verify.that-we-will-win-the">That we will win. The past promises nothing.</li></ul></div></div></div>
+</div></section>
+</main>
+<footer class="w"><div class="qr"><img src="assets/qr.svg" alt="A QR code with the address of this page" data-i18n-alt="foot.qr"><p><b data-i18n="foot.show-it-to-a-friend">Show it to a friend</b><br><span data-i18n="foot.point-a-camera-at-the">Point a camera at the code.</span><br>orbilob.github.io/orbitron-public</p></div>
+<p data-i18n="foot.idea-direction-and-supervision-orbilob">Idea, direction and supervision: orbilob. No cookies, no trackers. CC BY-NC 4.0.</p><p id="follow" hidden><span data-i18n="foot.follow-the-project">Follow the project:</span></p></footer>
+<!-- Words the script places. Hidden: they are read, not shown. -->
 <div hidden>
-  <span data-i18n="patterns.none">not built yet</span>
-  <span data-i18n="report.edition.n">No. {n} · {date}</span>
-  <span data-i18n="report.noevents">No three-star event on the calendar.</span>
+<span data-i18n="report.no">No. {n}</span>
+<span data-i18n="report.latest">Latest: {date}</span>
+<span data-i18n="report.events">Scheduled events, UTC</span>
+<span data-i18n="report.none">None that day.</span>
+<span data-i18n="report.unread">The report cannot be read right now. Please try again later.</span>
+<span data-i18n="seal.n">No. {n}</span>
+<span data-i18n="seal.closed">sealed</span>
+<span data-i18n="seal.long">Envelope {n} · long, betting on a rise</span>
+<span data-i18n="seal.short">Envelope {n} · short, betting on a fall</span>
+<span data-i18n="seal.title">Envelope {n} · still sealed</span>
+<span data-i18n="seal.times">Opened {opened}, closed {closed} UTC · on paper</span>
+<span data-i18n="seal.written">Sealed {time} UTC · on paper</span>
+<span data-i18n="seal.wait">What is inside is not shown yet. We open the envelope when the day on which the trade closed is over (UTC).</span>
+<span data-i18n="seal.stamps">Time signed by {who} UTC</span>
+<span data-i18n="seal.entry">Entry</span>
+<span data-i18n="seal.exit">Exit</span>
+<span data-i18n="seal.stop">Stop</span>
+<span data-i18n="seal.target">Target</span>
+<span data-i18n="seal.ended">Ended by</span>
+<span data-i18n="seal.result">Result, after fees</span>
+<span data-i18n="why.target">target</span>
+<span data-i18n="why.stop">stop</span>
+<span data-i18n="why.time">time limit</span>
+<span data-i18n="why.hand">closed by hand</span>
+<span data-i18n="seal.more">Earlier</span>
+<span data-i18n="seal.whole">Checked just now in your browser: {sealed} sealed, {opened} opened, no number missing.</span>
+<span data-i18n="seal.broken">Something does not fit in envelope {n}.</span>
+<span data-i18n="seal.unread">The envelopes cannot be read right now. They are also on GitHub.</span>
+<span data-i18n="seal.empty">No trade has been sealed yet.</span>
+<span data-i18n="seal.cannot">This browser cannot do the calculation.</span>
+<span data-i18n="seal.fits">It fits. This is exactly what was sealed; not one character was changed.</span>
+<span data-i18n="seal.cheated">It does not fit. We made the entry 100 dollars better, and the seal gave it away.</span>
+<span data-i18n="seal.wrong">It does not fit. The text is not what was sealed.</span>
 </div>
-
-<noscript><p class="noscript">The numbers on this page are drawn by a small script. Without it, the text still reads — and the same numbers are in the repository's README.</p></noscript>
-
 </body>
 </html>

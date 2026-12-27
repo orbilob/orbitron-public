@@ -24,7 +24,8 @@ Six checks; the older ones have already caught real defects here:
      A page claiming a state the project left behind is worse than no page,
      and nothing but a guard notices that it has gone old.
   6. The public page — site/ is held to the same withheld vocabulary in
-     English AND in Bulgarian, and every English text must have its
+     English AND in Bulgarian, less the few words of its PAGE_ALLOWS (the
+     sealed paper trades are shown there), and every English text must have its
      Bulgarian line (scripts/build_site.py). A page in two languages
      guarded in one is a way around the guard.
 
