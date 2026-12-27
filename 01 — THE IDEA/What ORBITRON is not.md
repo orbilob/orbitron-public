@@ -14,8 +14,8 @@
 
 ## Not an automatic money machine
 
-**Nothing in this system acts on its own.** Not one step of it runs without the
-operator. The path is deliberately staged:
+**No real money moves on its own.** The bot acts by itself on paper only; every
+step towards real money waits for the operator. The path is deliberately staged:
 
 ```
 simulation  →  statistically defensible results  →  and only then, real money
