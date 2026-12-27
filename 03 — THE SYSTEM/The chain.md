@@ -102,7 +102,8 @@ One boundary worth stating, because it explains a lot of the design:
 | **the written day** | the explanation, written once and never regenerated |
 | **the operator** | every decision, without exception |
 
-The last row does not move. **No part of this system acts on its own.**
+The last row does not move. **No real money moves on its own.** The bot acts by
+itself on paper only.
 
 ---
 
