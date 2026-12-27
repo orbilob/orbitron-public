@@ -1,419 +1,349 @@
 /* ORBITRON — the public page, its one script.
  *
- * Four jobs and nothing else:
- *   1. the language switch — English is the page's own text, Bulgarian comes from i18n/bg.json;
- *   2. the numbers — drawn from data/*.json, which the build copies from the repository root;
- *   3. the panels — a tile opens its panel full-screen at its own address (#report, #chain …);
- *   4. the sky — a field of stars, drawn once.
+ * Five jobs and nothing else:
+ *   1. the views — #home, #reports, #project, #verify, one at a time;
+ *   2. the language — English is the page's own text, Bulgarian comes from i18n/bg.json;
+ *   3. the report and the counts — from data/*.json, which the build copies from the root;
+ *   4. the envelopes — read from /orbitron-seals/ on the same address and checked HERE,
+ *      in the reader's browser;
+ *   5. the sky — a field of stars, drawn once.
  *
- * No framework, no third-party request, no cookie. A choice of language is remembered in
- * the reader's own browser when the browser allows it, and forgotten when it does not.
+ * No framework, no third-party request, no cookie. The choice of language is kept in the
+ * reader's own browser when it allows it.
  */
 (function () {
   "use strict";
 
-  var LANGS = ["en", "bg"];
-  var STORE = "orbitron.lang";
-  var english = {};          // key -> the page's own English text, read from the DOM once
-  var bulgarian = null;      // key -> Bulgarian text, loaded on first need
-  var data = null;           // board, chain, patterns, site
-  var current = "en";
+  const LANGS = ["en", "bg"];
+  const STORE = "orbitron.lang";
+  const SEALS = "/orbitron-seals/";          // the public repository of the seals, same address
+  const NO_SEAL = "0".repeat(64);
+  const PICKS = 40;                          // this many envelopes at a time
+  const MONTHS = {
+    en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    bg: ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"],
+  };
+  const NAMES = { digicert: "DigiCert", freetsa: "FreeTSA" };
+  const WHY = { target: "why.target", stop: "why.stop", "time limit": "why.time", "closed by hand": "why.hand" };
 
-  // ---------------------------------------------------------------- text
+  const $ = (id) => document.getElementById(id);
+  const all = (query) => Array.from(document.querySelectorAll(query));
 
-  function remember(el, attr, key) {
-    if (english[key] === undefined) {
-      english[key] = attr ? el.getAttribute(attr) || "" : el.textContent;
-    }
-  }
-
-  function collectEnglish() {
-    document.querySelectorAll("[data-i18n]").forEach(function (el) { remember(el, null, el.dataset.i18n); });
-    document.querySelectorAll("[data-i18n-content]").forEach(function (el) { remember(el, "content", el.dataset.i18nContent); });
-    document.querySelectorAll("[data-i18n-alt]").forEach(function (el) { remember(el, "alt", el.dataset.i18nAlt); });
-    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { remember(el, "aria-label", el.dataset.i18nAria); });
-  }
-
-  /** The text of a key in the current language, with {vars} filled in. */
-  function t(key, vars) {
-    var text = current === "bg" && bulgarian && bulgarian[key] !== undefined ? bulgarian[key] : english[key];
-    if (text === undefined) { text = key; }
-    if (vars) {
-      text = text.replace(/\{(\w+)\}/g, function (all, name) {
-        return vars[name] !== undefined ? String(vars[name]) : all;
-      });
-    }
-    return text;
-  }
-
-  var vars = {};             // values for elements marked data-vars, keyed by their i18n key
-
-  function applyText() {
-    document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      el.textContent = t(el.dataset.i18n, vars[el.dataset.i18n]);
-    });
-    document.querySelectorAll("[data-i18n-content]").forEach(function (el) {
-      el.setAttribute("content", t(el.dataset.i18nContent));
-    });
-    document.querySelectorAll("[data-i18n-alt]").forEach(function (el) {
-      el.setAttribute("alt", t(el.dataset.i18nAlt));
-    });
-    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
-      el.setAttribute("aria-label", t(el.dataset.i18nAria, vars[el.dataset.i18nAria]));
-    });
-    document.documentElement.lang = current;
-    document.querySelectorAll(".lang button").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.dataset.lang === current));
-    });
-  }
-
-  function loadBulgarian() {
-    if (bulgarian) { return Promise.resolve(); }
-    return fetch("i18n/bg.json").then(function (r) {
-      if (!r.ok) { throw new Error("bg.json " + r.status); }
-      return r.json();
-    }).then(function (json) { bulgarian = json; });
-  }
-
-  function setLang(lang, save) {
-    if (LANGS.indexOf(lang) < 0) { lang = "en"; }
-    var ready = lang === "bg" ? loadBulgarian() : Promise.resolve();
-    return ready.then(function () {
-      current = lang;
-      applyText();
-      render();
-      if (save) {
-        try { localStorage.setItem(STORE, lang); } catch (e) { /* private window: forget it */ }
-      }
-    }).catch(function () {
-      current = "en";       // a missing translation never leaves the page blank
-      applyText();
-      render();
-    });
-  }
-
-  function chosenLang() {
-    var asked = new URLSearchParams(location.search).get("lang");
-    if (asked && LANGS.indexOf(asked) >= 0) { return asked; }
-    try {
-      var kept = localStorage.getItem(STORE);
-      if (kept && LANGS.indexOf(kept) >= 0) { return kept; }
-    } catch (e) { /* no storage — fall through */ }
-    var langs = navigator.languages || [navigator.language || "en"];
-    return langs.some(function (l) { return /^bg\b/i.test(l); }) ? "bg" : "en";
-  }
-
-  // ---------------------------------------------------------------- numbers
-
-  function el(tag, cls, text) {
-    var node = document.createElement(tag);
+  const add = (parent, tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) { node.textContent = text; }
     if (cls) { node.className = cls; }
-    if (text !== undefined) { node.textContent = text; }
+    parent.append(node);
     return node;
-  }
+  };
 
-  function renderBoard(board) {
-    document.querySelectorAll("[data-board]").forEach(function (node) {
-      var value = board[node.dataset.board];
-      node.textContent = value === undefined ? "—" : String(value);
-    });
-    document.querySelectorAll(".rail").forEach(function (rail) {
-      rail.textContent = "";
-      [["working", "var(--green)"], ["decisions", "var(--decided)"], ["partial", "var(--partial)"], ["not_built", "var(--notbuilt)"]]
-        .forEach(function (pair) {
-          var share = (board[pair[0]] || 0) / board.total_rows * 100;
-          if (share > 0) {
-            var bit = el("span");
-            bit.style.width = share.toFixed(2) + "%";
-            bit.style.background = pair[1];
-            rail.appendChild(bit);
-          }
-        });
-    });
-    vars["build.note"] = { date: board.generated, total: board.total_rows };
-    vars["build.rail"] = { working: board.working, partial: board.partial, not_built: board.not_built, total: board.total_rows };
-  }
+  // ---------------------------------------------------------------- language
 
-  function renderChain(chain, lines) {
-    var box = document.getElementById("pillars");
-    box.textContent = "";
-    chain.pillars.forEach(function (pillar) {
-      var card = el("article", "pillar");
-      card.appendChild(el("span", "pn", pillar.name));
-      card.appendChild(el("span", "pe", pillar.epithet));
-      var line = current === "bg" && bulgarian ? bulgarian["pillar." + pillar.name] : lines[pillar.name];
-      card.appendChild(el("span", "pl", line || ""));
-      var list = el("ol");
-      pillar.processes.forEach(function (p) {
-        var li = el("li");
-        li.appendChild(el("b", "", p.name));
-        li.appendChild(el("span", "", p.designation));
-        list.appendChild(li);
-      });
-      card.appendChild(list);
-      box.appendChild(card);
-    });
+  const PLACES = [["i18n", null], ["i18nContent", "content"], ["i18nAlt", "alt"], ["i18nAria", "aria-label"]];
+  const ATTR = { i18n: "data-i18n", i18nContent: "data-i18n-content", i18nAlt: "data-i18n-alt", i18nAria: "data-i18n-aria" };
+  const english = {};
+  let bulgarian = null;
+  let current = "en";
 
-    var stages = document.getElementById("stages");
-    stages.textContent = "";
-    chain.stages.forEach(function (name, i) {
-      var li = el("li");
-      li.style.setProperty("--c", "var(--stage-" + (i + 1) + ")");
-      li.appendChild(el("span", "sn", String(i + 1)));
-      li.appendChild(el("span", "st", name));
-      stages.appendChild(li);
-    });
-  }
+  const collectEnglish = () => PLACES.forEach(([name, attr]) => all(`[${ATTR[name]}]`).forEach((node) => {
+    english[node.dataset[name]] = attr ? node.getAttribute(attr) : node.textContent;
+  }));
 
-  // The version, then the other templates on the class (vault D21) — the
-  // same line build_readme.shown() draws into the badges.
-  function versionText(p) {
-    return [p.version].concat((p.also || []).map(function (a) {
-      return a.name + " " + a.version;
-    })).join(" · ");
-  }
+  /** The text of a key in the current language, with its {fields} filled in. */
+  const t = (key, fields) => {
+    const text = (current === "bg" && bulgarian && bulgarian[key]) || english[key] || key;
+    return fields ? text.replace(/\{(\w+)\}/g, (whole, name) => (name in fields ? String(fields[name]) : whole)) : text;
+  };
 
-  function renderMini(chain, patterns) {
-    var names = document.getElementById("mini-chain");
-    names.textContent = "";
-    chain.pillars.forEach(function (pillar, i) {
-      if (i) { names.appendChild(el("span", "arrow", "▸")); }
-      names.appendChild(el("span", "", pillar.name));
-    });
-    var orbs = document.getElementById("mini-planets");
-    orbs.textContent = "";
-    patterns.patterns.forEach(function (p) {
-      var built = p.version && p.version !== "—";
-      var orb = el("span", "orb" + (built ? " live" : ""));
-      orb.title = p.name + (built ? " " + versionText(p) : "");
-      orbs.appendChild(orb);
-    });
-  }
+  const applyText = () => {
+    PLACES.forEach(([name, attr]) => all(`[${ATTR[name]}]`).forEach((node) => {
+      const text = t(node.dataset[name]);
+      if (attr) { node.setAttribute(attr, text); } else { node.textContent = text; }
+    }));
+    document.documentElement.lang = current;
+    LANGS.forEach((lang) => $(lang).setAttribute("aria-pressed", String(lang === current)));
+  };
 
-  function renderPatterns(patterns) {
-    var box = document.getElementById("planets");
-    box.textContent = "";
-    patterns.patterns.forEach(function (p) {
-      var built = p.version && p.version !== "—";
-      var li = el("li", built ? "live" : "");
-      li.appendChild(el("span", "orb"));
-      li.appendChild(el("span", "pname", p.name));
-      li.appendChild(el("span", "pver", built ? versionText(p) : t("patterns.none")));
-      box.appendChild(li);
-    });
-  }
-
-  function renderFollow(links) {
-    links = links || [];
-    document.querySelectorAll(".follow").forEach(function (box) {
-      box.querySelectorAll("a").forEach(function (a) { a.remove(); });
-      links.forEach(function (link) {
-        var a = el("a", "", link.name);
-        a.href = link.url;
-        a.rel = "me noopener";
-        box.appendChild(a);
-      });
-      box.hidden = !links.length;
-    });
-    var bar = document.getElementById("follow-bar");
-    bar.textContent = "";
-    links.forEach(function (link) {
-      var a = el("a");
-      a.href = link.url;
-      a.rel = "me noopener";
-      a.appendChild(el("span", "", link.name));
-      bar.appendChild(a);
-    });
-  }
-
-  // ---------------------------------------------------------------- the daily report
-
-  var shown = 0;            // which edition the report shows: 0 is the newest
-
-  function dateText(day) {
-    // ISO in English, the Bulgarian way in Bulgarian — the same day either way.
-    if (current !== "bg") { return day; }
-    var p = day.split("-");
-    return p[2] + "." + p[1] + "." + p[0];
-  }
-
-  function renderReport(days) {
-    document.documentElement.classList.toggle("has-days", days.length > 0);
-    if (!days.length) { return; }                 // the empty state is the page's own text
-    if (shown >= days.length) { shown = 0; }
-    var d = days[shown];
-    var words = (d.words[current] || d.words.en || "").trim();
-
-    document.querySelectorAll("[data-day-edition]").forEach(function (node) {
-      node.textContent = t("report.edition.n", { n: d.edition, date: dateText(d.day) });
-    });
-    document.querySelectorAll("[data-day-words]").forEach(function (box) {
-      box.textContent = "";
-      words.split(/\n\s*\n/).forEach(function (para) {
-        if (para.trim()) { box.appendChild(el(box.tagName === "DIV" ? "p" : "span", "", para.trim())); }
-      });
-    });
-    document.querySelectorAll("[data-day-events]").forEach(function (box) {
-      box.textContent = "";
-      var item = box.tagName === "UL" ? "li" : "span";
-      if (!d.events.length) { box.appendChild(el(item, "none", t("report.noevents"))); return; }
-      d.events.forEach(function (e) {
-        var row = el(item, "event");
-        row.appendChild(el("b", "", e.time));
-        row.appendChild(el("i", "", e.country));
-        row.appendChild(el("span", "", e.name));
-        box.appendChild(row);
-      });
-    });
-    var prev = document.querySelector(".ed-prev"), next = document.querySelector(".ed-next");
-    if (prev) { prev.disabled = shown >= days.length - 1; }
-    if (next) { next.disabled = shown === 0; }
-  }
-
-  function wireEditions() {
-    var prev = document.querySelector(".ed-prev"), next = document.querySelector(".ed-next");
-    if (prev) { prev.addEventListener("click", function () { shown += 1; render(); }); }
-    if (next) { next.addEventListener("click", function () { shown = Math.max(0, shown - 1); render(); }); }
-  }
-
-  function render() {
-    if (!data) { return; }
-    renderBoard(data.board);
-    renderChain(data.chain, data.site.pillar_lines);
-    renderPatterns(data.patterns);
-    renderMini(data.chain, data.patterns);
-    renderFollow(data.site.follow);
-    renderReport(data.days);
-    // The two elements whose text carries numbers are filled once the numbers are known.
-    ["build.note"].forEach(function (key) {
-      document.querySelectorAll('[data-i18n="' + key + '"]').forEach(function (n) { n.textContent = t(key, vars[key]); });
-    });
-    document.querySelectorAll(".rail").forEach(function (rail) {
-      rail.setAttribute("aria-label", t("build.rail", vars["build.rail"]));
-    });
-  }
-
-  function loadData() {
-    var names = ["board", "chain", "patterns", "site", "days"];
-    return Promise.all(names.map(function (n) {
-      return fetch("data/" + n + ".json").then(function (r) {
-        if (!r.ok) { throw new Error(n + ".json " + r.status); }
-        return r.json();
-      });
-    })).then(function (all) {
-      data = { board: all[0], chain: all[1], patterns: all[2], site: all[3], days: all[4].days || [] };
-    });
-  }
-
-  // ---------------------------------------------------------------- panels
-
-  var PANELS = ["report", "idea", "archive", "build", "chain", "method", "phone", "disclaimer"];
-  var opener = null;        // the tile that opened the panel, to give focus back to
-  var fromHere = false;     // the panel was opened on this page, so "back" closes it
-
-  function setInert(on) {
-    ["app"].forEach(function (id) {
-      var node = document.getElementById(id);
-      if (node) { node.inert = on; }
-    });
-  }
-
-  function route() {
-    var id = location.hash.slice(1);
-    var panel = PANELS.indexOf(id) >= 0 ? document.getElementById(id) : null;
-    document.querySelectorAll(".panel.is-open").forEach(function (p) { if (p !== panel) { p.classList.remove("is-open"); } });
-    if (panel) {
-      panel.classList.add("is-open");
-      panel.scrollTop = 0;
-      document.documentElement.classList.add("locked");
-      setInert(true);
-      var close = panel.querySelector(".close");
-      if (close) { close.focus({ preventScroll: true }); }
-    } else {
-      document.documentElement.classList.remove("locked");
-      setInert(false);
-      fromHere = false;
-      if (opener) { opener.focus({ preventScroll: true }); opener = null; }
+  const setLang = async (lang, save) => {
+    if (lang === "bg" && !bulgarian) {
+      try { bulgarian = await readJson("i18n/bg.json"); } catch (e) { lang = "en"; }   // never a blank page
     }
-  }
+    current = lang;
+    applyText();
+    draw();
+    if (save) { try { localStorage.setItem(STORE, lang); } catch (e) { /* a private window forgets it */ } }
+  };
 
-  function openPanel(id, tile) {
-    opener = tile || null;
-    fromHere = true;
-    history.pushState(null, "", "#" + id);
-    route();
-  }
+  /** English on every device, unless the reader chose otherwise (vault, D20). */
+  const chosenLang = () => {
+    const asked = new URLSearchParams(location.search).get("lang");
+    if (LANGS.includes(asked)) { return asked; }
+    try { if (localStorage.getItem(STORE) === "bg") { return "bg"; } } catch (e) { /* no storage */ }
+    return "en";
+  };
 
-  function closePanel() {
-    if (fromHere) { history.back(); return; }        // popstate routes it
-    history.replaceState(null, "", location.pathname + location.search);
-    route();
-  }
+  const nice = (iso) => {
+    const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+    return `${day} ${MONTHS[current][month - 1]} ${year}`;
+  };
 
-  function wirePanels() {
-    document.querySelectorAll("a.report, a.warn, a.item").forEach(function (a) {
-      a.addEventListener("click", function (e) {
-        var id = a.getAttribute("href").slice(1);
-        if (PANELS.indexOf(id) < 0 || e.metaKey || e.ctrlKey || e.shiftKey) { return; }
-        e.preventDefault();
-        openPanel(id, a);
-      });
-    });
-    document.querySelectorAll(".panel .close").forEach(function (a) {
-      a.addEventListener("click", function (e) { e.preventDefault(); closePanel(); });
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && document.querySelector(".panel.is-open")) { closePanel(); }
-    });
-    window.addEventListener("popstate", route);
-    window.addEventListener("hashchange", route);
-    route();
-  }
+  // ---------------------------------------------------------------- reading
 
-  // ---------------------------------------------------------------- theme
+  const readText = async (address) => {
+    const answer = await fetch(address, { cache: "no-cache" });
+    if (!answer.ok) { throw new Error(`${address}: ${answer.status}`); }
+    return answer.text();
+  };
+  const readJson = async (address) => JSON.parse(await readText(address));
+  const readLines = async (address) => (await readText(address)).split("\n").filter(Boolean).map((line) => JSON.parse(line));
 
-  function wireTheme() {
-    var root = document.documentElement;
-    var meta = document.querySelector('meta[name="theme-color"]');
-    function paint() { if (meta) { meta.setAttribute("content", root.getAttribute("data-theme") === "light" ? "#f4f6f9" : "#070b12"); } }
-    paint();
-    document.querySelectorAll(".theme").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-        root.setAttribute("data-theme", next);
-        try { localStorage.setItem("orbitron.theme", next); } catch (e) { /* forget it */ }
-        paint();
-      });
-    });
-  }
+  // ---------------------------------------------------------------- the report
 
-  // ---------------------------------------------------------------- sky
+  let days = null;           // newest first; null while loading, [] when unreadable
+  let day = 0;
 
-  function drawSky() {
-    var seed = 20260910;                       // the day the public vault was born
-    function rand() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
-    var w = Math.max(window.innerWidth, 1200), h = Math.max(window.innerHeight, 900) * 2;
-    var stars = [];
-    for (var i = 0; i < 160; i++) {
-      var x = Math.round(rand() * w), y = Math.round(rand() * h);
-      var a = (0.25 + rand() * 0.6).toFixed(2);
-      stars.push(x + "px " + y + "px 0 " + (rand() > 0.92 ? "1px" : "0") + " rgba(255,255,255," + a + ")");
+  const drawDay = () => {
+    if (!days) { return; }
+    const card = days[day];
+    $("older").disabled = day >= days.length - 1;
+    $("newer").disabled = day === 0;
+    $("words").textContent = "";
+    $("ev").textContent = "";
+    if (!card) { add($("words"), "p", t("report.unread")); return; }
+    $("latest").textContent = t("report.latest", { date: nice(days[0].day) });
+    $("date").textContent = nice(card.day);
+    $("no").textContent = t("report.no", { n: card.edition });
+    // three sentences to a paragraph, so that a day reads on a phone
+    const sentences = card.words[current].replace(/([.!?]) (?=[A-ZА-Я])/g, "$1\n").split("\n");
+    for (let i = 0; i < sentences.length; i += 3) { add($("words"), "p", sentences.slice(i, i + 3).join(" ")); }
+    add($("ev"), "b", t("report.events"));
+    if (!card.events.length) { add($("ev"), "span", t("report.none"), "dim"); }
+    card.events.forEach((e) => add($("ev"), "span", `${e.time} · ${e.country} · ${e.name}`, "dim"));
+  };
+
+  const TABS = ["day", "week", "month"];
+  const showTab = (name) => TABS.forEach((tab) => {
+    $(`p-${tab}`).hidden = tab !== name;
+    $(`r-${tab}`).setAttribute("aria-selected", String(tab === name));
+  });
+
+  // ---------------------------------------------------------------- the counts
+
+  let board = null;
+
+  const drawBoard = () => {
+    const line = document.querySelector('[data-i18n="project.counted"]');
+    if (!board) { line.hidden = true; return; }
+    line.hidden = false;
+    line.textContent = t("project.counted", { date: nice(board.generated) });
+    const most = Math.max(...all("[data-board]").map((node) => board[node.dataset.board]));
+    all("[data-board]").forEach((node) => { node.textContent = board[node.dataset.board]; });
+    all("[data-bar]").forEach((node) => { node.style.width = `${Math.max(3, board[node.dataset.bar] / most * 100)}%`; });
+  };
+
+  // ---------------------------------------------------------------- the envelopes
+
+  let envelopes = null;      // newest first: {n, prev, seal, written, stamps, opened}
+  let sealState = ["seal.loading"];
+  let picked = 0;
+  let picks = PICKS;
+
+  const sha256 = async (text) => {
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(bytes)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  /** The number of the first envelope that does not hold, or 0 — the same check as check.py. */
+  const firstBroken = async (seals, opened) => {
+    let before = NO_SEAL;
+    for (let i = 0; i < seals.length; i += 1) {
+      if (seals[i].n !== i + 1 || seals[i].prev !== before) { return i + 1; }
+      before = seals[i].seal;
     }
-    var sky = document.querySelector(".sky");
-    if (sky) { sky.style.setProperty("--stars", stars.join(",")); }
-  }
+    const seen = new Set();
+    for (const row of opened) {
+      const own = seals[row.n - 1];
+      if (!own || seen.has(row.n) || await sha256(row.text) !== own.seal) { return row.n; }
+      const inside = JSON.parse(row.text);
+      if (inside.n !== row.n || inside.prev !== own.prev) { return row.n; }
+      seen.add(row.n);
+    }
+    return 0;
+  };
+
+  const loadSeals = async () => {
+    let seals, stamps, opened;
+    try {
+      [seals, stamps, opened] = await Promise.all(["seals", "witness", "opened"].map((name) => readLines(`${SEALS}${name}.jsonl`)));
+    } catch (e) { sealState = ["seal.unread"]; return; }
+    if (!seals.length) { sealState = ["seal.empty"]; return; }
+    envelopes = seals.map((s) => ({
+      ...s, stamps: stamps.filter((w) => w.n === s.n), opened: opened.find((o) => o.n === s.n),
+    })).reverse();
+    picked = Math.max(0, envelopes.findIndex((e) => e.opened));
+    picks = Math.max(PICKS, picked + 1);
+    try {
+      const broken = await firstBroken(seals, opened);
+      sealState = broken ? ["seal.broken", { n: broken }, true] : ["seal.whole", { sealed: seals.length, opened: opened.length }];
+    } catch (e) { sealState = ["seal.cannot", null, true]; }
+  };
+
+  const signed = (r) => (typeof r === "number" ? `${r > 0 ? "+" : ""}${r.toFixed(2).replace("-", "−")} R` : "—");
+  const price = (v) => v.toLocaleString("en-US").replace(/,/g, " ");
+  const moment = (iso) => `${nice(iso)}, ${iso.slice(11, 16)}`;
+
+  const clearResult = () => {
+    $("res").textContent = "";
+    $("res").className = "";
+    $("h2w").hidden = true;
+  };
+
+  const drawPicks = () => {
+    $("pick").textContent = "";
+    envelopes.slice(0, picks).forEach((envelope, i) => {
+      const button = add($("pick"), "button", t("seal.n", { n: envelope.n }));
+      button.setAttribute("aria-pressed", String(i === picked));
+      const r = envelope.opened && envelope.opened.result_r;
+      const small = add(button, "small", envelope.opened ? signed(r) : t("seal.closed"));
+      small.style.color = !envelope.opened || typeof r !== "number" ? "var(--dim)" : r > 0 ? "var(--green)" : "var(--red)";
+      button.onclick = () => { picked = i; clearResult(); drawSeals(); };
+    });
+    if (envelopes.length > picks) {
+      add($("pick"), "button", t("seal.more")).onclick = () => { picks += PICKS; drawSeals(); };
+    }
+  };
+
+  const drawOpened = (envelope) => {
+    const end = envelope.opened;
+    const trade = JSON.parse(end.text);
+    $("e-t").textContent = t(trade.side === "long" ? "seal.long" : "seal.short", { n: envelope.n });
+    const sameDay = trade.opened.slice(0, 10) === end.closed.slice(0, 10);
+    $("e-s").textContent = t("seal.times", { opened: moment(trade.opened), closed: sameDay ? end.closed.slice(11, 16) : moment(end.closed) });
+    [["seal.entry", price(trade.entry)], ["seal.exit", price(end.exit)], ["seal.stop", price(trade.stop)],
+      ["seal.target", price(trade.target)], ["seal.ended", WHY[end.why] ? t(WHY[end.why]) : end.why],
+      ["seal.result", signed(end.result_r)]].forEach(([key, value]) => {
+      const cell = add($("facts"), "div");
+      add(cell, "span", t(key));
+      add(cell, "b", value);
+    });
+    $("raw").textContent = end.text;
+    const from = Date.parse(trade.opened) / 1000 - 300;
+    const to = Date.parse(end.closed) / 1000 + 300;
+    $("candles").href = `https://futures.kraken.com/api/charts/v1/trade/PF_XBTUSD/1m?from=${from}&to=${to}`;
+  };
+
+  const drawSeals = () => {
+    const [key, fields, bad] = sealState;
+    $("state").textContent = t(key, fields);
+    $("state").classList.toggle("bad", Boolean(bad));
+    $("env").hidden = !envelopes;
+    if (!envelopes) { return; }
+    drawPicks();
+    const envelope = envelopes[picked];
+    $("facts").textContent = "";
+    ["act", "candles", "inside"].forEach((id) => { $(id).hidden = !envelope.opened; });
+    $("h1").textContent = envelope.seal;
+    $("stamps").textContent = envelope.stamps.length ? t("seal.stamps", {
+      who: envelope.stamps.map((w) => `${NAMES[w.by] || w.by} ${w.time.slice(11, 19)}`).join(" · "),
+    }) : "";
+    if (envelope.opened) { drawOpened(envelope); return; }
+    $("e-t").textContent = t("seal.title", { n: envelope.n });
+    $("e-s").textContent = t("seal.written", { time: moment(envelope.written) });
+    add($("facts"), "p", t("seal.wait"), "wide");
+  };
+
+  /** Hash the text again, as it is or with the entry made 100 dollars better, and compare. */
+  const checkOne = async (cheat) => {
+    const envelope = envelopes[picked];
+    const trade = JSON.parse(envelope.opened.text);
+    let text = envelope.opened.text;
+    if (cheat) {
+      const better = trade.entry + (trade.side === "long" ? -100 : 100);
+      text = text.replace(/"entry":[\d.]+/, `"entry":${better.toFixed(1)}`);
+    }
+    let hash;
+    try { hash = await sha256(text); } catch (e) {
+      $("res").className = "bad";
+      $("res").textContent = t("seal.cannot");
+      return;
+    }
+    if (envelope !== envelopes[picked]) { return; }     // another one was picked meanwhile
+    const same = hash === envelope.seal;
+    $("res").className = same ? "ok" : "bad";
+    $("res").textContent = t(same ? "seal.fits" : cheat ? "seal.cheated" : "seal.wrong");
+    $("h2w").hidden = false;
+    $("h2").textContent = "";
+    Array.from(hash).forEach((c, i) => { if (c === envelope.seal[i]) { $("h2").append(c); } else { add($("h2"), "u", c); } });
+  };
+
+  // ---------------------------------------------------------------- the views
+
+  const VIEWS = ["home", "reports", "project", "verify"];
+  // addresses of the page before 2026-12-27, so that a shared link still lands
+  const OLD = { report: "reports", idea: "project", archive: "project", build: "project", chain: "project", method: "project", disclaimer: "project" };
+
+  const route = () => {
+    const asked = location.hash.slice(1);
+    const view = VIEWS.includes(asked) ? asked : OLD[asked] || "home";
+    VIEWS.forEach((name) => $(`v-${name}`).classList.toggle("on", name === view));
+    all("nav.tabs a").forEach((link) => {
+      if (link.hash === `#${view}`) { link.setAttribute("aria-current", "page"); } else { link.removeAttribute("aria-current"); }
+    });
+    scrollTo(0, 0);
+  };
+
+  // ---------------------------------------------------------------- the sky
+
+  const sky = () => {
+    const canvas = $("sky");
+    const pen = canvas.getContext("2d");
+    if (!pen) { return; }
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = canvas.width = innerWidth * dpr;
+    const h = canvas.height = innerHeight * dpr;
+    let seed = 20260910;                      // the same sky every time
+    const random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const glow = pen.createRadialGradient(w * 0.8, 0, 0, w * 0.8, 0, w);
+    glow.addColorStop(0, "#12304a88");
+    glow.addColorStop(1, "#0000");
+    pen.fillStyle = glow;
+    pen.fillRect(0, 0, w, h);
+    pen.fillStyle = "#fff";
+    for (let i = 0; i < 150; i += 1) {
+      pen.globalAlpha = 0.2 + random() * 0.6;
+      const size = (random() > 0.92 ? 1.5 : 0.8) * dpr;
+      pen.fillRect(random() * w, random() * h, size, size);
+    }
+  };
 
   // ---------------------------------------------------------------- start
 
-  document.addEventListener("DOMContentLoaded", function () {
-    collectEnglish();
-    drawSky();                                   // hidden by CSS in the light theme
-    wireTheme();
-    document.querySelectorAll(".lang button").forEach(function (b) {
-      b.addEventListener("click", function () { setLang(b.dataset.lang, true); });
-    });
-    wirePanels();
-    wireEditions();
-    loadData().catch(function () { data = null; }).then(function () { return setLang(chosenLang(), false); });
-  });
+  const draw = () => { drawDay(); drawBoard(); clearResult(); drawSeals(); };
+
+  const loadFollow = async () => {
+    const site = await readJson("data/site.json");
+    site.follow.forEach((link) => { $("follow").append(" "); add($("follow"), "a", link.name).href = link.url; });
+    $("follow").hidden = !site.follow.length;
+  };
+
+  collectEnglish();
+  addEventListener("hashchange", route);
+  route();
+  showTab("day");
+  TABS.forEach((tab) => { $(`r-${tab}`).onclick = () => showTab(tab); });
+  $("older").onclick = () => { day += 1; drawDay(); };
+  $("newer").onclick = () => { day -= 1; drawDay(); };
+  $("go").onclick = () => checkOne(false);
+  $("cheat").onclick = () => checkOne(true);
+  LANGS.forEach((lang) => { $(lang).onclick = () => setLang(lang, true); });
+  sky();
+  let width = innerWidth;                     // a phone's address bar changes only the height
+  addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; sky(); } });
+
+  setLang(chosenLang(), false);
+  // each part stands alone: one that cannot be read does not empty the others
+  readJson("data/days.json").then((json) => { days = json.days; }, () => { days = []; }).then(drawDay);
+  readJson("data/board.json").then((json) => { board = json; }, () => {}).then(drawBoard);
+  loadSeals().then(drawSeals);
+  loadFollow().catch(() => {});
 }());
