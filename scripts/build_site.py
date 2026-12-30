@@ -18,6 +18,7 @@ English lives once, in site/index.html. Bulgarian lives once, in site/i18n/bg.js
 
 Run from the vault root:   python3 scripts/build_site.py           # build into _site/
                            python3 scripts/build_site.py --check   # checks only
+                           python3 scripts/build_site.py --words FILE   # the lines of a day's clip
 """
 
 from __future__ import annotations
@@ -364,6 +365,28 @@ def check_day(path: Path, card: object, rules: dict[str, str],
     return out
 
 
+# The day's own lines in the daily clip (`words/YYYY-MM-DD.json` of the private
+# packs). They are shown beside this page's address, so they keep its rules.
+CLIP_NEEDS, CLIP_MAY = {"d1", "d2"}, {"d1", "d2", "why", "tag"}
+
+
+def check_clip_words(words: object, rules: dict[str, str]) -> list[str]:
+    """Everything wrong with the clip's lines. A trade may be called by its name, as on the page."""
+    if not isinstance(words, dict) or not CLIP_NEEDS <= set(words) <= CLIP_MAY:
+        keys = sorted(words) if isinstance(words, dict) else type(words).__name__
+        return [f"the lines carry {keys}, they need {sorted(CLIP_NEEDS)} and may have {sorted(CLIP_MAY - CLIP_NEEDS)}"]
+    out: list[str] = []
+    withheld = {p: why for p, why in rules.items() if p not in PAGE_ALLOWS}
+    for name, text in words.items():
+        if not isinstance(text, str) or not text.strip():
+            out.append(f"{name} is empty or not a text")
+            continue
+        for pattern, why in {**ADVICE, **NUMBERS, **withheld}.items():
+            for match in re.finditer(pattern, text, re.IGNORECASE):
+                out.append(f"{name} — \"{match.group(0)}\" is {why}")
+    return out
+
+
 def days_for_site() -> dict:
     """The published days, newest first, each with its edition number."""
     cards = [card for _, card in read_days() if isinstance(card, dict)]
@@ -422,6 +445,14 @@ def withheld_english() -> dict[str, str]:
 
 
 def main() -> int:
+    if "--words" in sys.argv:
+        path = Path(sys.argv[sys.argv.index("--words") + 1])
+        found = check_clip_words(json.loads(path.read_text(encoding="utf-8")), withheld_english())
+        for finding in found:
+            print(f"  {path.name}: {finding}")
+        print(f"❌ {len(found)} finding(s) in the clip's lines." if found
+              else "✅ The clip's lines — no number, no advice, nothing withheld.")
+        return 1 if found else 0
     findings = check(withheld_english())
     if findings:
         for finding in findings:
