@@ -45,10 +45,10 @@ patterns do on paper is sealed before the outcome is known. Don't trust us — c
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/board-dark.svg">
-  <img src="assets/board-light.svg" alt="ORBITRON — state of the build: 36 working or proven, 13 partial, 1 not built, 21 decisions taken, 1 validated pattern" width="880">
+  <img src="assets/board-light.svg" alt="ORBITRON — state of the build: 37 working or proven, 12 partial, 1 not built, 21 decisions taken, 1 validated pattern" width="880">
 </picture>
 
-**36** working or proven &nbsp;·&nbsp; **13** partial &nbsp;·&nbsp; **1** not built &nbsp;·&nbsp; **21** decisions taken &nbsp;·&nbsp; **1** validated pattern
+**37** working or proven &nbsp;·&nbsp; **12** partial &nbsp;·&nbsp; **1** not built &nbsp;·&nbsp; **21** decisions taken &nbsp;·&nbsp; **1** validated pattern
 
 <sub>Generated from the project's live board on 2027-01-01 — not written by hand. The bar spans all 73 tracked rows; its unfilled tail is work that is deferred, archived or deliberately closed.</sub>
 
