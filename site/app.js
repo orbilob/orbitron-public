@@ -307,7 +307,6 @@
   const drawOpened = (envelope) => {
     const { trade, opened: end } = envelope;
     $("raw").textContent = end.text;
-    $("candles").hidden = !trade;
     if (!trade) { $("e-t").textContent = t("seal.broken", { n: envelope.n }); $("e-s").textContent = ""; return; }
     $("e-t").textContent = t(trade.side === "long" ? "seal.long" : "seal.short", { n: envelope.n });
     const sameDay = trade.opened.slice(0, 10) === end.closed.slice(0, 10);
@@ -319,14 +318,11 @@
       add(cell, "span", t(key));
       add(cell, "b", value);
     });
-    const from = Date.parse(trade.opened) / 1000 - 300;
-    const to = Date.parse(end.closed) / 1000 + 300;
-    $("candles").href = `https://futures.kraken.com/api/charts/v1/trade/PF_XBTUSD/1m?from=${from}&to=${to}`;
   };
 
   const drawEnvelope = (envelope) => {
     $("facts").textContent = "";
-    ["act", "candles", "inside"].forEach((id) => { $(id).hidden = !envelope.opened; });
+    ["act", "inside"].forEach((id) => { $(id).hidden = !envelope.opened; });
     $("h1").textContent = envelope.seal;
     $("stamps").textContent = envelope.stamps.length ? t("seal.stamps", {
       who: envelope.stamps.map((w) => `${NAMES[w.by] || w.by} ${w.time.slice(11, 19)}`).join(" · "),
