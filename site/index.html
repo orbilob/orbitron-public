@@ -67,7 +67,7 @@
 <section id="v-reports"><div class="w">
 <div class="top"><h2 data-i18n="reports.the-report">The report</h2><p class="dim" data-i18n="reports.what-happened-and-what-was">What happened, and what was known at the time. No prices, no forecasts, no advice.</p></div>
 <div class="seg" role="tablist"><button role="tab" id="r-day" aria-controls="p-day" data-i18n="reports.day">Day</button><button role="tab" id="r-week" aria-controls="p-week" data-i18n="reports.week">Week</button><button role="tab" id="r-month" aria-controls="p-month" data-i18n="reports.month">Month</button></div>
-<div id="p-day" role="tabpanel" aria-labelledby="r-day" class="paper"><header><h3 id="date"></h3><span class="dim small" id="no"></span></header><div id="words"></div><div class="ev" id="ev"></div>
+<div id="p-day" role="tabpanel" aria-labelledby="r-day" class="paper"><header><h3 id="date"></h3><span class="dim small" id="no"></span></header><div id="words"></div><div class="ev" id="ev"></div><a class="trades-link" id="day-trades" hidden data-i18n="reports.the-paper-trades-of-this">The paper trades of this day →</a>
 <div class="pair"><button class="btn" id="older" data-i18n="reports.earlier">← Earlier</button><button class="btn" id="newer" data-i18n="reports.later">Later →</button></div></div>
 <div id="p-week" role="tabpanel" aria-labelledby="r-week" class="paper" hidden><h3 data-i18n="reports.the-week-on-one-screen">The week on one screen</h3><p class="dim" style="margin-block:8px 16px" data-i18n="reports.the-first-edition-is-being">The first edition is being prepared.</p>
 <ul class="plan"><li data-i18n="reports.what-changed-from-monday-to">What changed from Monday to Sunday, in five sentences.</li><li data-i18n="reports.the-day-that-mattered-most">The day that mattered most, and why.</li><li data-i18n="reports.the-events-that-were-scheduled">The events that were scheduled, and what followed them.</li><li data-i18n="reports.the-question-that-stays-open">The question that stays open.</li></ul></div>
@@ -132,10 +132,14 @@
 </div></section>
 
 <section id="v-verify" style="--c:var(--green)"><div class="w">
-<div class="top"><h2 data-i18n="verify.dont-trust-us-check">Don’t trust us. Check.</h2><p class="dim" data-i18n="verify.pick-a-trade-and-press">Pick a trade and press the button. The check runs in your browser, not on our side.</p></div>
+<div class="top"><h2 data-i18n="verify.dont-trust-us-check">Don’t trust us. Check.</h2><p class="dim" data-i18n="verify.pick-a-trade-and-press">Every paper trade, by the day it closed. Tap one to open its envelope. The check runs in your browser, not on our side.</p></div>
 <p class="state" id="state" role="status" data-i18n="seal.loading">Reading the envelopes…</p>
-<div class="two"><div>
-<div class="pick" id="pick" aria-label="Trades" data-i18n-aria="verify.trades"></div>
+<div class="two"><div id="v-trades" hidden>
+<div class="paper"><header><h3 id="t-date"></h3></header><p id="t-sum"></p>
+<ol class="trades" id="trades" aria-label="Trades" data-i18n-aria="verify.trades"></ol>
+<button class="btn full" id="check-day" data-i18n="verify.check-the-whole-day">Check the whole day</button><div id="day-res" role="status"></div>
+<p class="dim small" data-i18n="verify.one-r-is-the-risk">1 R is the risk of a trade: the distance from the entry to the stop. Results are after fees, hours are UTC.</p>
+<div class="pair"><button class="btn" id="t-older" data-i18n="reports.earlier">← Earlier</button><button class="btn" id="t-newer" data-i18n="reports.later">Later →</button></div></div>
 <div class="env" id="env" hidden><div class="flap"><h3 id="e-t"></h3><span class="small" id="e-s"></span></div><div class="body">
 <div class="facts" id="facts"></div>
 <div><span class="small dim" data-i18n="verify.the-seal-published-at-the">The seal, published at the opening</span><div class="hash" id="h1"></div><p class="small dim" id="stamps"></p></div>
@@ -186,7 +190,14 @@
 <span data-i18n="why.stop">stop</span>
 <span data-i18n="why.time">time limit</span>
 <span data-i18n="why.hand">closed by hand</span>
-<span data-i18n="seal.more">Earlier</span>
+<span data-i18n="seal.now">Still sealed</span>
+<span data-i18n="seal.none">No trade closed on this day.</span>
+<span data-i18n="seal.day">Trades: {n} · up {up}, down {down} · together {sum}</span>
+<span data-i18n="seal.day-fits">{good} of {n} fit. Calculated just now in your browser.</span>
+<span data-i18n="seal.day-wrong">Only {good} of {n} fit. The ones marked ✗ are not what was sealed.</span>
+<span data-i18n="seal.mark-fits">fits its seal</span>
+<span data-i18n="seal.mark-wrong">does not fit its seal</span>
+<span data-i18n="seal.mark-wait">being checked</span>
 <span data-i18n="seal.whole">Checked just now in your browser: {sealed} sealed, {opened} opened, no number missing.</span>
 <span data-i18n="seal.broken">Something does not fit in envelope {n}.</span>
 <span data-i18n="seal.unread">The envelopes cannot be read right now. They are also on GitHub.</span>

@@ -4,8 +4,8 @@
  *   1. the views — #home, #reports, #project, #verify, one at a time;
  *   2. the language — English is the page's own text, Bulgarian comes from i18n/bg.json;
  *   3. the report and the counts — from data/*.json, which the build copies from the root;
- *   4. the envelopes — read from /orbitron-seals/ on the same address and checked HERE,
- *      in the reader's browser;
+ *   4. the envelopes — read from /orbitron-seals/ on the same address, listed by the day
+ *      a trade closed (UTC) and checked HERE, in the reader's browser;
  *   5. the sky — a field of stars, drawn once.
  *
  * No framework, no third-party request, no cookie. The choice of language is kept in the
@@ -18,7 +18,7 @@
   const STORE = "orbitron.lang";
   const SEALS = "/orbitron-seals/";          // the public repository of the seals, same address
   const NO_SEAL = "0".repeat(64);
-  const PICKS = 40;                          // this many envelopes at a time
+  const DAY_MS = 86400000;
   const MONTHS = {
     en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     bg: ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"],
@@ -119,6 +119,8 @@
     add($("ev"), "b", t("report.events"));
     if (!card.events.length) { add($("ev"), "span", t("report.none"), "dim"); }
     card.events.forEach((e) => add($("ev"), "span", `${e.time} · ${e.country} · ${e.name}`, "dim"));
+    $("day-trades").hidden = !tradeDays.some((d) => d.date === card.day);
+    $("day-trades").href = `#verify/${card.day}`;
   };
 
   const TABS = ["day", "week", "month"];
@@ -143,32 +145,74 @@
 
   // ---------------------------------------------------------------- the envelopes
 
-  let envelopes = null;      // newest first: {n, prev, seal, written, stamps, opened}
+  let envelopes = null;      // newest first: {n, prev, seal, written, stamps, opened, trade, fits}
+  let tradeDays = [];        // newest first: {date, rows}; date is null for the ones still sealed
+  let tradeDay = 0;
   let sealState = ["seal.loading"];
-  let picked = 0;
-  let picks = PICKS;
+  let picked = null;         // the envelope whose row is open, or null
 
   const sha256 = async (text) => {
     const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
     return Array.from(new Uint8Array(bytes)).map((b) => b.toString(16).padStart(2, "0")).join("");
   };
 
-  /** The number of the first envelope that does not hold, or 0 — the same check as check.py. */
-  const firstBroken = async (seals, opened) => {
+  const parse = (text) => { try { return JSON.parse(text); } catch (e) { return null; } };
+
+  /** Does the opened text give the seal published at the opening, and the same place in the chain? */
+  const fitsSeal = async (envelope) => {
+    const { opened, trade } = envelope;
+    return await sha256(opened.text) === envelope.seal
+      && Boolean(trade) && trade.n === envelope.n && trade.prev === envelope.prev;
+  };
+
+  /** The numbers of the envelopes that do not hold — the same check as check.py, for each one. */
+  const findBroken = async (seals, opened) => {
+    const broken = new Set();
     let before = NO_SEAL;
-    for (let i = 0; i < seals.length; i += 1) {
-      if (seals[i].n !== i + 1 || seals[i].prev !== before) { return i + 1; }
-      before = seals[i].seal;
-    }
+    seals.forEach((s, i) => {
+      if (s.n !== i + 1) { broken.add(i + 1); }
+      if (s.prev !== before) { broken.add(s.n); }
+      before = s.seal;
+    });
     const seen = new Set();
-    for (const row of opened) {
-      const own = seals[row.n - 1];
-      if (!own || seen.has(row.n) || await sha256(row.text) !== own.seal) { return row.n; }
-      const inside = JSON.parse(row.text);
-      if (inside.n !== row.n || inside.prev !== own.prev) { return row.n; }
-      seen.add(row.n);
+    opened.forEach((o) => {
+      if (seen.has(o.n) || !seals.some((s) => s.n === o.n)) { broken.add(o.n); }
+      seen.add(o.n);
+    });
+    for (const envelope of envelopes) {
+      if (envelope.opened && !await fitsSeal(envelope)) { broken.add(envelope.n); }
     }
-    return 0;
+    return broken;
+  };
+
+  /** The trades by the day they closed on, every day since the first seal, the empty ones too. */
+  const groupByDay = () => {
+    const closed = {};
+    envelopes.filter((e) => e.opened).forEach((e) => {
+      const date = e.opened.closed.slice(0, 10);
+      (closed[date] = closed[date] || []).push(e);
+    });
+    const waiting = envelopes.filter((e) => !e.opened);
+    const out = waiting.length ? [{ date: null, rows: waiting }] : [];
+    const first = Date.parse(envelopes[envelopes.length - 1].written.slice(0, 10));
+    const yesterday = Date.parse(new Date(Date.now() - DAY_MS).toISOString().slice(0, 10));
+    const last = Math.max(yesterday, ...Object.keys(closed).map((date) => Date.parse(date)));
+    for (let time = last; time >= first; time -= DAY_MS) {
+      const date = new Date(time).toISOString().slice(0, 10);
+      const rows = (closed[date] || []).sort((x, y) => (x.opened.closed < y.opened.closed ? 1 : -1));
+      // "no trades" is said only when no envelope of that day is still waiting to be opened
+      if (rows.length || !waiting.some((e) => e.written.slice(0, 10) <= date)) { out.push({ date, rows }); }
+    }
+    return out;
+  };
+
+  /** The day asked for in the address (#verify/2026-12-31), else the newest finished one. */
+  const openAskedDay = () => {
+    const asked = location.hash.split("/")[1];
+    const found = tradeDays.findIndex((d) => d.date && d.date === asked);
+    const newest = tradeDays.findIndex((d) => d.date);
+    tradeDay = found >= 0 ? found : Math.max(0, newest);
+    picked = null;
   };
 
   const loadSeals = async () => {
@@ -177,20 +221,25 @@
       [seals, stamps, opened] = await Promise.all(["seals", "witness", "opened"].map((name) => readLines(`${SEALS}${name}.jsonl`)));
     } catch (e) { sealState = ["seal.unread"]; return; }
     if (!seals.length) { sealState = ["seal.empty"]; return; }
-    envelopes = seals.map((s) => ({
-      ...s, stamps: stamps.filter((w) => w.n === s.n), opened: opened.find((o) => o.n === s.n),
-    })).reverse();
-    picked = Math.max(0, envelopes.findIndex((e) => e.opened));
-    picks = Math.max(PICKS, picked + 1);
+    envelopes = seals.map((s) => {
+      const end = opened.find((o) => o.n === s.n);
+      return { ...s, stamps: stamps.filter((w) => w.n === s.n), opened: end, trade: end ? parse(end.text) : null, fits: null };
+    }).reverse();
+    tradeDays = groupByDay();
+    openAskedDay();
     try {
-      const broken = await firstBroken(seals, opened);
-      sealState = broken ? ["seal.broken", { n: broken }, true] : ["seal.whole", { sealed: seals.length, opened: opened.length }];
+      const broken = await findBroken(seals, opened);
+      envelopes.forEach((e) => { e.fits = !broken.has(e.n); });
+      sealState = broken.size ? ["seal.broken", { n: Math.min(...broken) }, true]
+        : ["seal.whole", { sealed: seals.length, opened: opened.length }];
     } catch (e) { sealState = ["seal.cannot", null, true]; }
   };
 
   const signed = (r) => (typeof r === "number" ? `${r > 0 ? "+" : ""}${r.toFixed(2).replace("-", "−")} R` : "—");
+  const tone = (r) => (typeof r !== "number" || r === 0 ? "" : r > 0 ? "up" : "down");
   const price = (v) => v.toLocaleString("en-US").replace(/,/g, " ");
   const moment = (iso) => `${nice(iso)}, ${iso.slice(11, 16)}`;
+  const reason = (why) => (WHY[why] ? t(WHY[why]) : why);
 
   const clearResult = () => {
     $("res").textContent = "";
@@ -198,48 +247,84 @@
     $("h2w").hidden = true;
   };
 
-  const drawPicks = () => {
-    $("pick").textContent = "";
-    envelopes.slice(0, picks).forEach((envelope, i) => {
-      const button = add($("pick"), "button", t("seal.n", { n: envelope.n }));
-      button.setAttribute("aria-pressed", String(i === picked));
-      const r = envelope.opened && envelope.opened.result_r;
-      const small = add(button, "small", envelope.opened ? signed(r) : t("seal.closed"));
-      small.style.color = !envelope.opened || typeof r !== "number" ? "var(--dim)" : r > 0 ? "var(--green)" : "var(--red)";
-      button.onclick = () => { picked = i; clearResult(); drawSeals(); };
-    });
-    if (envelopes.length > picks) {
-      add($("pick"), "button", t("seal.more")).onclick = () => { picks += PICKS; drawSeals(); };
+  const drawMark = (node, fits) => {
+    node.className = `mark ${fits === null ? "" : fits ? "up" : "down"}`;
+    node.textContent = fits === null ? "…" : fits ? "✓" : "✗";
+    node.setAttribute("aria-label", t(fits === null ? "seal.mark-wait" : fits ? "seal.mark-fits" : "seal.mark-wrong"));
+  };
+
+  /** One trade, one row: who opened it, which way, when, how it ended — and its own check. */
+  const drawRow = (envelope) => {
+    const item = add($("trades"), "li");
+    const row = add(item, "button", null, "row");
+    row.setAttribute("aria-expanded", String(envelope === picked));
+    const { trade, opened } = envelope;
+    const who = add(row, "span", null, "who");
+    add(who, "b", trade ? trade.pattern : t("seal.closed"));
+    add(who, "span", ` ${t("seal.n", { n: envelope.n })}`, "dim");
+    const how = add(row, "span", null, "how");
+    if (trade) {
+      const earlier = trade.opened.slice(0, 10) !== opened.closed.slice(0, 10);
+      const from = earlier ? moment(trade.opened) : trade.opened.slice(11, 16);
+      add(how, "span", trade.side === "long" ? "▲ long" : "▼ short", "side");
+      how.append(` · ${from} – ${opened.closed.slice(11, 16)} · ${reason(opened.why)}`);
+    } else {
+      how.textContent = moment(envelope.written);
     }
+    if (opened) {
+      add(row, "span", signed(opened.result_r), `r ${tone(opened.result_r)}`);
+      const mark = add(row, "span", null, "mark");
+      mark.setAttribute("role", "img");
+      drawMark(mark, envelope.fits);
+      envelope.mark = mark;
+    }
+    row.onclick = () => { picked = envelope === picked ? null : envelope; clearResult(); drawTrades(); };
+    if (envelope === picked) { item.append($("env")); drawEnvelope(envelope); }
+  };
+
+  const drawTrades = () => {
+    const focused = document.activeElement && document.activeElement.classList.contains("row");
+    const { date, rows } = tradeDays[tradeDay];
+    $("t-older").disabled = tradeDay >= tradeDays.length - 1;
+    $("t-newer").disabled = tradeDay === 0;
+    $("t-date").textContent = date ? nice(date) : t("seal.now");
+    const results = rows.map((e) => e.opened && e.opened.result_r);
+    const known = results.every((r) => typeof r === "number");
+    $("t-sum").textContent = !date ? t("seal.wait") : !rows.length ? t("seal.none") : t("seal.day", {
+      n: rows.length, up: results.filter((r) => r > 0).length, down: results.filter((r) => r < 0).length,
+      sum: signed(known ? results.reduce((a, b) => a + b, 0) : null),
+    });
+    $("env").hidden = !picked;
+    $("v-trades").append($("env"));          // out of the list before the list is emptied
+    $("trades").textContent = "";
+    rows.forEach(drawRow);
+    $("check-day").hidden = !date || !rows.length;
+    $("day-res").textContent = "";
+    $("day-res").className = "";
+    if (focused && picked) { $("trades").querySelector('[aria-expanded="true"]').focus(); }
   };
 
   const drawOpened = (envelope) => {
-    const end = envelope.opened;
-    const trade = JSON.parse(end.text);
+    const { trade, opened: end } = envelope;
+    $("raw").textContent = end.text;
+    $("candles").hidden = !trade;
+    if (!trade) { $("e-t").textContent = t("seal.broken", { n: envelope.n }); $("e-s").textContent = ""; return; }
     $("e-t").textContent = t(trade.side === "long" ? "seal.long" : "seal.short", { n: envelope.n });
     const sameDay = trade.opened.slice(0, 10) === end.closed.slice(0, 10);
     $("e-s").textContent = t("seal.times", { opened: moment(trade.opened), closed: sameDay ? end.closed.slice(11, 16) : moment(end.closed) });
     [["seal.entry", price(trade.entry)], ["seal.exit", price(end.exit)], ["seal.stop", price(trade.stop)],
-      ["seal.target", price(trade.target)], ["seal.ended", WHY[end.why] ? t(WHY[end.why]) : end.why],
+      ["seal.target", price(trade.target)], ["seal.ended", reason(end.why)],
       ["seal.result", signed(end.result_r)]].forEach(([key, value]) => {
       const cell = add($("facts"), "div");
       add(cell, "span", t(key));
       add(cell, "b", value);
     });
-    $("raw").textContent = end.text;
     const from = Date.parse(trade.opened) / 1000 - 300;
     const to = Date.parse(end.closed) / 1000 + 300;
     $("candles").href = `https://futures.kraken.com/api/charts/v1/trade/PF_XBTUSD/1m?from=${from}&to=${to}`;
   };
 
-  const drawSeals = () => {
-    const [key, fields, bad] = sealState;
-    $("state").textContent = t(key, fields);
-    $("state").classList.toggle("bad", Boolean(bad));
-    $("env").hidden = !envelopes;
-    if (!envelopes) { return; }
-    drawPicks();
-    const envelope = envelopes[picked];
+  const drawEnvelope = (envelope) => {
     $("facts").textContent = "";
     ["act", "candles", "inside"].forEach((id) => { $(id).hidden = !envelope.opened; });
     $("h1").textContent = envelope.seal;
@@ -252,13 +337,45 @@
     add($("facts"), "p", t("seal.wait"), "wide");
   };
 
+  const drawSeals = () => {
+    const [key, fields, bad] = sealState;
+    $("state").textContent = t(key, fields);
+    $("state").classList.toggle("bad", Boolean(bad));
+    $("v-trades").hidden = !envelopes;
+    if (envelopes) { drawTrades(); }
+  };
+
+  /** Hash every envelope of the day again, one after another, in front of the reader. */
+  const checkDay = async () => {
+    const shown = tradeDay;
+    const { rows } = tradeDays[shown];
+    const result = $("day-res");
+    result.textContent = "";
+    result.className = "";
+    rows.forEach((e) => drawMark(e.mark, null));
+    let good = 0;
+    for (const envelope of rows) {
+      let fits;
+      try { fits = await fitsSeal(envelope); } catch (e) {
+        result.className = "bad";
+        result.textContent = t("seal.cannot");
+        return;
+      }
+      await new Promise((done) => { setTimeout(done, 90); });       // so the eye can follow it
+      if (shown !== tradeDay) { return; }                            // another day was opened meanwhile
+      drawMark(envelope.mark, fits && envelope.fits !== false);
+      good += fits && envelope.fits !== false ? 1 : 0;
+    }
+    result.className = good === rows.length ? "ok" : "bad";
+    result.textContent = t(good === rows.length ? "seal.day-fits" : "seal.day-wrong", { good, n: rows.length });
+  };
+
   /** Hash the text again, as it is or with the entry made 100 dollars better, and compare. */
   const checkOne = async (cheat) => {
-    const envelope = envelopes[picked];
-    const trade = JSON.parse(envelope.opened.text);
+    const envelope = picked;
     let text = envelope.opened.text;
-    if (cheat) {
-      const better = trade.entry + (trade.side === "long" ? -100 : 100);
+    if (cheat && envelope.trade) {
+      const better = envelope.trade.entry + (envelope.trade.side === "long" ? -100 : 100);
       text = text.replace(/"entry":[\d.]+/, `"entry":${better.toFixed(1)}`);
     }
     let hash;
@@ -267,7 +384,7 @@
       $("res").textContent = t("seal.cannot");
       return;
     }
-    if (envelope !== envelopes[picked]) { return; }     // another one was picked meanwhile
+    if (envelope !== picked) { return; }               // another one was picked meanwhile
     const same = hash === envelope.seal;
     $("res").className = same ? "ok" : "bad";
     $("res").textContent = t(same ? "seal.fits" : cheat ? "seal.cheated" : "seal.wrong");
@@ -283,12 +400,13 @@
   const OLD = { report: "reports", idea: "project", archive: "project", build: "project", chain: "project", method: "project", disclaimer: "project" };
 
   const route = () => {
-    const asked = location.hash.slice(1);
+    const asked = location.hash.slice(1).split("/")[0];          // #verify/2026-12-31 opens that day
     const view = VIEWS.includes(asked) ? asked : OLD[asked] || "home";
     VIEWS.forEach((name) => $(`v-${name}`).classList.toggle("on", name === view));
     all("nav.tabs a").forEach((link) => {
       if (link.hash === `#${view}`) { link.setAttribute("aria-current", "page"); } else { link.removeAttribute("aria-current"); }
     });
+    if (view === "verify" && envelopes && location.hash.includes("/")) { openAskedDay(); clearResult(); drawSeals(); }
     scrollTo(0, 0);
   };
 
@@ -333,6 +451,10 @@
   TABS.forEach((tab) => { $(`r-${tab}`).onclick = () => showTab(tab); });
   $("older").onclick = () => { day += 1; drawDay(); };
   $("newer").onclick = () => { day -= 1; drawDay(); };
+  const turn = (step) => { tradeDay += step; picked = null; clearResult(); drawTrades(); };
+  $("t-older").onclick = () => turn(1);
+  $("t-newer").onclick = () => turn(-1);
+  $("check-day").onclick = checkDay;
   $("go").onclick = () => checkOne(false);
   $("cheat").onclick = () => checkOne(true);
   LANGS.forEach((lang) => { $(lang).onclick = () => setLang(lang, true); });
@@ -344,6 +466,6 @@
   // each part stands alone: one that cannot be read does not empty the others
   readJson("data/days.json").then((json) => { days = json.days; }, () => { days = []; }).then(drawDay);
   readJson("data/board.json").then((json) => { board = json; }, () => {}).then(drawBoard);
-  loadSeals().then(drawSeals);
+  loadSeals().then(() => { drawSeals(); drawDay(); });
   loadFollow().catch(() => {});
 }());
