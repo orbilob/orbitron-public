@@ -67,7 +67,7 @@ would actually have entered.
 >
 > A historical scan keeps the strongest, because there you are looking back and
 > asking which move was most pronounced. Here you keep the first, because you are
-> simulating market: in the real moment you do not know whether it will get stronger
+> simulating a live decision: in the real moment you do not know whether it will get stronger
 > five minutes later.
 
 ---
@@ -209,7 +209,8 @@ Worth being explicit, because it is easy to expect more:
 - **It does not model exits.** It closes at a fixed horizon. No stop, no trailing, no
   "get out early".
 - **It does not check normality.** The t-test assumes a reasonable distribution; crypto
-  returns have fat tails. Next step: a permutation test or block bootstrap.
+  returns have fat tails. The forward tests therefore use a block
+  bootstrap beside it, since November 2026.
 - **It does not know about regimes.** A bull market and a bear market are computed
   together.
 - **It is not calibrated, it is cautious.** Its corrected error rates sit *below* the
@@ -246,4 +247,4 @@ Boring. That is exactly why it works.
 
 ## 🔗 Related
 
-[Why this exists](../01%20%E2%80%94%20THE%20IDEA/Why%20this%20exists.md) · [Principles](../01%20%E2%80%94%20THE%20IDEA/Principles.md) · [The tomato press](../03%20%E2%80%94%20THE%20SYSTEM/The%20tomato%20press.md) · [Repositories](Repositories.md)
+[Why this exists](../01%20%E2%80%94%20THE%20IDEA/Why%20this%20exists.md) · [Principles](../01%20%E2%80%94%20THE%20IDEA/Principles.md) · [The signal pipeline](../03%20%E2%80%94%20THE%20SYSTEM/The%20signal%20pipeline.md) · [Repositories](Repositories.md)

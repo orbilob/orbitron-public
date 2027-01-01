@@ -32,7 +32,7 @@ watch the market  →  notice something  →  ask what kind of day it is
       →  write the day down, permanently  →  test the answer against the record
 ```
 
-Six steps, each with a name and a boundary. [The chain](../03%20%E2%80%94%20THE%20SYSTEM/The%20chain.md) walks through them.
+Five steps, each with a name and a boundary. [The chain](../03%20%E2%80%94%20THE%20SYSTEM/The%20chain.md) walks through them.
 
 ---
 

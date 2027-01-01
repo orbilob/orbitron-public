@@ -38,6 +38,7 @@ import json
 import re
 import sys
 import urllib.parse
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -115,6 +116,14 @@ for path in markdown_files():
                 f"{where}:{number}: callout [!{kind}] has a title beside it — "
                 "GitHub needs the type alone on its line"
             )
+
+# every drawing is valid XML: a bare "&" in a name leaves the reader a broken
+# picture, and the freshness check below cannot see it (2027-01-01)
+for path in sorted((ROOT / "assets").glob("*.svg")):
+    try:
+        ET.parse(path)
+    except ET.ParseError as error:
+        findings.append(f"assets/{path.name}: not a valid drawing — {error}")
 
 # 5 — the generated block and every drawing are not older than their data
 sys.path.insert(0, str(ROOT / "scripts"))

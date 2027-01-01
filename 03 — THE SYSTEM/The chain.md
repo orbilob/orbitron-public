@@ -14,13 +14,13 @@ flowchart TD
     SRC["🌍 Market data, news feeds,<br/>macro and on-chain sources"]
     COL["📡 ORPROBE<br/><i>fetches, computes nothing</i>"]
     DB[("🗄️ Raw candles<br/>+ headlines + daily values")]
-    PRESS["🔧 The press<br/><i>patterns in, one record out</i>"]
+    PIPE["⚙️ The signal pipeline<br/><i>patterns in, one record out</i>"]
     CTX["🏠 Context<br/><i>in what kind of world</i>"]
     ARCH["✍️ The written day<br/><i>kept permanently</i>"]
     TEST["🧪 The test<br/><i>against the whole record</i>"]
 
-    SRC --> COL --> DB --> PRESS --> CTX --> ARCH --> TEST
-    TEST -.->|"sharper questions"| PRESS
+    SRC --> COL --> DB --> PIPE --> CTX --> ARCH --> TEST
+    TEST -.->|"sharper questions"| PIPE
 ```
 
 ---
@@ -40,13 +40,11 @@ Why that discipline? Because the collector lives on the machine most exposed to 
 internet. A machine that only fetches and stores has nothing valuable on it and is
 *acceptable to lose*. Anything more expensive than "fetch and write" runs elsewhere.
 
-### 2 · 🔧 The press — patterns become one record
+### 2 · ⚙️ The signal pipeline — patterns become one record
 
-Raw candles reach **the press** (internally: *the slot*) — one fixed machine that
-accepts any number of patterns and produces records in exactly one format.
-
-This is the project's founding analogy and it earns its own page:
-[The tomato press](The%20tomato%20press.md).
+The data reaches **the signal pipeline** — one fixed machine that accepts any number
+of patterns and produces records in exactly one format. It has its own page:
+[The signal pipeline](The%20signal%20pipeline.md).
 
 The output of this stage is a bare observation: *which pattern, when, direction,
 price, strength*. Nothing yet about the world it happened in.
@@ -76,7 +74,7 @@ Those files are never rotated and never deleted.
 > Price data can be re-downloaded at any time.
 > **The explanation of a day cannot.**
 
-That is [The eternal archive](../02%20%E2%80%94%20THE%20RESEARCH/The%20eternal%20archive.md),
+That is [The permanent archive](../02%20%E2%80%94%20THE%20RESEARCH/The%20permanent%20archive.md),
 and it is the part of this project most likely to matter in five years.
 
 ### 5 · 🧪 The test — and the loop closes
@@ -109,4 +107,4 @@ itself on paper only.
 
 ## 🔗 Related
 
-[The tomato press](The%20tomato%20press.md) · [The eternal archive](../02%20%E2%80%94%20THE%20RESEARCH/The%20eternal%20archive.md) · [The daily file](../02%20%E2%80%94%20THE%20RESEARCH/The%20daily%20file.md) · [Repositories](../04%20%E2%80%94%20THE%20ENGINEERING/Repositories.md)
+[The signal pipeline](The%20signal%20pipeline.md) · [The permanent archive](../02%20%E2%80%94%20THE%20RESEARCH/The%20permanent%20archive.md) · [The daily file](../02%20%E2%80%94%20THE%20RESEARCH/The%20daily%20file.md) · [Repositories](../04%20%E2%80%94%20THE%20ENGINEERING/Repositories.md)

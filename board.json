@@ -1,9 +1,9 @@
 {
-  "working": 44,
+  "working": 36,
   "validated_patterns": 1,
-  "partial": 14,
+  "partial": 13,
   "not_built": 1,
-  "decisions": 20,
-  "total_rows": 83,
-  "generated": "2026-12-28"
+  "decisions": 21,
+  "total_rows": 73,
+  "generated": "2027-01-01"
 }

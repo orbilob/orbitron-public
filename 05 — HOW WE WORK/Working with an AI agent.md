@@ -24,6 +24,9 @@ Agent      →  reads, plans, proposes, executes after "yes"
 Not "the AI writes code and the human reviews". **Plan → approval → action.** The
 diff is seen in the chat before it exists on disk.
 
+One routine is exempt, by the operator's decision of December 2026: the daily report
+goes out by itself, behind automatic checks and a second reader.
+
 ---
 
 ## The rules that actually earn their keep
@@ -143,8 +146,8 @@ A guard script now verifies that every cited rule code actually exists.
 
 ## 🧠 The honest part: context is finite
 
-The four attached repositories are roughly 41,000 lines — on the order of 600,000 to
-750,000 tokens. **The whole project does not fit in one working context, and that is
+The attached repositories are hundreds of files and far more than one working session
+can hold. **The whole project does not fit in one working context, and that is
 stated openly rather than worked around.**
 
 Three consequences that shaped the entire documentation strategy:

@@ -2,8 +2,7 @@
 
 # 🔤 Glossary
 
-The project's own vocabulary. Each of these exists because a nameless thing turned
-out to be hard to measure or easy to confuse.
+Every term used in this vault, in one line each.
 
 ---
 
@@ -11,8 +10,8 @@ out to be hard to measure or easy to confuse.
 
 | Term | Meaning |
 |---|---|
-| **the press** *(the slot)* | the one fixed machine that takes any pattern and produces records in one format → [The tomato press](03%20%E2%80%94%20THE%20SYSTEM/The%20tomato%20press.md) |
-| **slot position** | how many patterns run at once — currently three. Not a technical limit |
+| **signal pipeline** | the one fixed machine that takes any pattern and produces records in one format → [The signal pipeline](03%20%E2%80%94%20THE%20SYSTEM/The%20signal%20pipeline.md) |
+| **pattern class** | a family of patterns with one idea behind it. Five are designed, each named after a real exoplanet, and each has one pattern running live |
 | **pattern** | a rule that marks moments in a candle series. Deliberately not called a "template" or a "model" |
 | **passport** | a module's declaration of its inputs, outputs, version, compatibility and status |
 | **signal** | one marked moment: which pattern, when, direction, price, strength |
@@ -23,7 +22,7 @@ out to be hard to measure or easy to confuse.
 | Term | Meaning |
 |---|---|
 | **the written day** | one Markdown file per day, recording what the market did and what the world looked like while it did it |
-| **the eternal archive** | those files, kept permanently → [The eternal archive](02%20%E2%80%94%20THE%20RESEARCH/The%20eternal%20archive.md) |
+| **the permanent archive** | those files, kept permanently → [The permanent archive](02%20%E2%80%94%20THE%20RESEARCH/The%20permanent%20archive.md) |
 | `daily info & smart money track` | the one section of the written day that code does not write |
 | **market backdrop** | what a random moment on the same day returned. Always printed next to any pattern's number |
 | **muted** | an observation suppressed by cooldown. Kept in the database forever, collapsed to one line in the journal |
@@ -61,7 +60,7 @@ out to be hard to measure or easy to confuse.
 
 ---
 
-## Two names that look like one thing and are not
+## Two pairs that are easy to confuse
 
 > [!WARNING]
 > **The passport.** A *pattern* passport declares what a pattern is and what state it
@@ -69,14 +68,12 @@ out to be hard to measure or easy to confuse.
 > Always qualify which one.
 
 > [!WARNING]
-> **The press and the engine.** The *press* produces records in one format. The
+> **The pipeline and the engine.** The *signal pipeline* produces records in one format. The
 > *validation engine* judges whether a pattern in those records means anything.
 > Different jobs, different pages.
-
-Both pairs are here specifically because they were confused in practice.
 
 ---
 
 ## 🔗 Related
 
-[START HERE](START%20HERE.md) · [Why this exists](01%20%E2%80%94%20THE%20IDEA/Why%20this%20exists.md) · [The tomato press](03%20%E2%80%94%20THE%20SYSTEM/The%20tomato%20press.md) · [The v2 validation engine](04%20%E2%80%94%20THE%20ENGINEERING/The%20v2%20validation%20engine.md)
+[START HERE](START%20HERE.md) · [Why this exists](01%20%E2%80%94%20THE%20IDEA/Why%20this%20exists.md) · [The signal pipeline](03%20%E2%80%94%20THE%20SYSTEM/The%20signal%20pipeline.md) · [The v2 validation engine](04%20%E2%80%94%20THE%20ENGINEERING/The%20v2%20validation%20engine.md)

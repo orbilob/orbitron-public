@@ -6,10 +6,11 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/tagline-dark.svg">
-  <img src="assets/tagline-light.svg" alt="A personal, hobby project" width="560">
+  <img src="assets/tagline-light.svg" alt="Bitcoin market research you can check" width="560">
 </picture>
 
-**We look for answers. We ask why. We write the day down — permanently.**
+**Every day of the bitcoin market, explained and written down. What the
+patterns do on paper is sealed before the outcome is known. Don't trust us — check.**
 
 🌐 **[orbilob.github.io/orbitron-public](https://orbilob.github.io/orbitron-public/)** — the project's page, in English and Bulgarian
 
@@ -44,49 +45,49 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/board-dark.svg">
-  <img src="assets/board-light.svg" alt="ORBITRON — state of the build: 44 working or proven, 14 partial, 1 not built, 20 decisions taken, 1 validated pattern" width="880">
+  <img src="assets/board-light.svg" alt="ORBITRON — state of the build: 36 working or proven, 13 partial, 1 not built, 21 decisions taken, 1 validated pattern" width="880">
 </picture>
 
-**44** working or proven &nbsp;·&nbsp; **14** partial &nbsp;·&nbsp; **1** not built &nbsp;·&nbsp; **20** decisions taken &nbsp;·&nbsp; **1** validated pattern
+**36** working or proven &nbsp;·&nbsp; **13** partial &nbsp;·&nbsp; **1** not built &nbsp;·&nbsp; **21** decisions taken &nbsp;·&nbsp; **1** validated pattern
 
-<sub>Generated from the project's live board on 2026-12-28 — not written by hand. The bar spans all 83 tracked rows; its unfilled tail is work that is deferred, archived or deliberately closed.</sub>
+<sub>Generated from the project's live board on 2027-01-01 — not written by hand. The bar spans all 73 tracked rows; its unfilled tail is work that is deferred, archived or deliberately closed.</sub>
 
 &nbsp;
 
-**The chain**
+**How it works**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/chain-dark.svg">
-  <img src="assets/chain-light.svg" alt="The chain: The Sampler, then The Sweep, then The Store. The Inspection, then The Cut, then The Verdict. The Passport Desk, then The Press, then The Harvest. Then four stages: lost in space, found home, back to school, the proving ground." width="880">
+  <img src="assets/chain-light.svg" alt="How it works: Market Data, then News &amp; Macro, then Raw Archive. Data Quality, then Event Selection, then Statistical Validation. Pattern Registry, then Signal Pipeline, then Outcome Tracking. Then four stages: Signal, Context, Assessment, Paper testing." width="880">
 </picture>
 
-**ORPROBE** *the sonde* &nbsp;▸&nbsp; **ORLAB** *the assay* &nbsp;▸&nbsp; **ORCORE** *mission control*
+**ORPROBE** *data collection* &nbsp;▸&nbsp; **ORLAB** *research & validation* &nbsp;▸&nbsp; **ORCORE** *analysis & operations*
 
-<sub>The Sampler ▸ The Sweep ▸ The Store &nbsp;·&nbsp; The Inspection ▸ The Cut ▸ The Verdict &nbsp;·&nbsp; The Passport Desk ▸ The Press ▸ The Harvest</sub>
+<sub>Market Data ▸ News & Macro ▸ Raw Archive &nbsp;·&nbsp; Data Quality ▸ Event Selection ▸ Statistical Validation &nbsp;·&nbsp; Pattern Registry ▸ Signal Pipeline ▸ Outcome Tracking</sub>
 
 &nbsp;
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/engine-dark.svg">
-  <img src="assets/engine-light.svg" alt="The strategy engine — four stages: 1 lost in space, 2 found home, 3 back to school, 4 the proving ground." width="880">
+  <img src="assets/engine-light.svg" alt="The strategy engine — four stages: 1 Signal, 2 Context, 3 Assessment, 4 Paper testing." width="880">
 </picture>
 
-<sub>**1** lost in space &nbsp;·&nbsp; **2** found home &nbsp;·&nbsp; **3** back to school &nbsp;·&nbsp; **4** the proving ground</sub>
+<sub>**1** Signal &nbsp;·&nbsp; **2** Context &nbsp;·&nbsp; **3** Assessment &nbsp;·&nbsp; **4** Paper testing</sub>
 
-**→ [How the chain works](04%20%E2%80%94%20THE%20ENGINEERING/The%20chain%20of%20three.md)**
+**→ [How the three parts work](04%20%E2%80%94%20THE%20ENGINEERING/The%20three%20parts.md)**
 
 &nbsp;
 
-**The named pattern classes**
+**The five patterns**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/patterns-dark.svg">
-  <img src="assets/patterns-light.svg" alt="Named pattern classes: Madriu 0.1, Xolotl 0.1, Hypatia —, Awohali —, Draugr 0.6">
+  <img src="assets/patterns-light.svg" alt="Named pattern classes: Madriu 0.1, Xolotl 0.1, Hypatia 0.2, Awohali 0.2, Draugr 0.6">
 </picture>
 
-**Madriu** 0.1 &nbsp;·&nbsp; **Xolotl** 0.1 &nbsp;·&nbsp; **Hypatia** — &nbsp;·&nbsp; **Awohali** — &nbsp;·&nbsp; **Draugr** 0.6
+**Madriu** 0.1 &nbsp;·&nbsp; **Xolotl** 0.1 &nbsp;·&nbsp; **Hypatia** 0.2 &nbsp;·&nbsp; **Awohali** 0.2 &nbsp;·&nbsp; **Draugr** 0.6
 
-<sub>Named after real exoplanets — one planet, one class. Five classes are designed; three run live. Draugr 0.6 is validated on hours it had never seen — it warns of the hours that move, not of where they go. Madriu 0.1 and Xolotl 0.1 are under observation: nothing about them is proven yet. What each one looks for is not published. **The project is in active development.**</sub>
+<sub>Named after real exoplanets — one planet, one class. Five classes, five patterns running live, on paper. Draugr is validated on hours it had never seen — it warns of the hours that move, not of where they go. The other four are under observation: the direction of Madriu and Xolotl failed its first forward test, Hypatia and Awohali are not measured yet. What each one looks for is not published. **The project is in active development.**</sub>
 
 </div>
 <!-- board:end -->
@@ -144,7 +145,7 @@ It makes a question possible that cannot be asked today:
 > behave then?"*
 
 Only someone who started keeping the record years earlier can ask it.
-→ [The eternal archive](02%20%E2%80%94%20THE%20RESEARCH/The%20eternal%20archive.md)
+→ [The permanent archive](02%20%E2%80%94%20THE%20RESEARCH/The%20permanent%20archive.md)
 
 ---
 
@@ -158,7 +159,7 @@ and every link works in both.
 |---|---|---|
 | 🧑 Curious, non-technical | [Why this exists](01%20%E2%80%94%20THE%20IDEA/Why%20this%20exists.md) | 5 min |
 | 🔬 Interested in method | **02 — THE RESEARCH** and [The v2 validation engine](04%20%E2%80%94%20THE%20ENGINEERING/The%20v2%20validation%20engine.md) | 15 min |
-| 🧑‍💻 A developer | [The chain of three](04%20%E2%80%94%20THE%20ENGINEERING/The%20chain%20of%20three.md), then **05 — HOW WE WORK** | 20 min |
+| 🧑‍💻 A developer | [The three parts](04%20%E2%80%94%20THE%20ENGINEERING/The%20three%20parts.md), then **05 — HOW WE WORK** | 20 min |
 
 Full map: **[START HERE](START%20HERE.md)**
 
@@ -166,7 +167,7 @@ Full map: **[START HERE](START%20HERE.md)**
 01 — THE IDEA          why this exists · what it is and is not · principles
 02 — THE RESEARCH      the permanent archive · regimes · smart money · the daily file
 03 — THE SYSTEM        how observation becomes a testable claim
-04 — THE ENGINEERING   the chain of three, contracts, statistics, honest boundaries
+04 — THE ENGINEERING   the three parts, contracts, statistics, honest boundaries
 05 — HOW WE WORK       ⭐ the discipline: decisions, evidence labels, guards
 ```
 
@@ -176,7 +177,7 @@ Full map: **[START HERE](START%20HERE.md)**
 
 **ORBITRON is personal research. Nothing here is financial advice.**
 
-- It does not sell signals, subscriptions, copy-market or a course.
+- It does not sell signals, subscriptions or courses.
 - It does not manage anyone else's money, and never will.
 - **No claim of profitability is made anywhere in this vault.** The measure of
   success at this stage is honesty, not return.

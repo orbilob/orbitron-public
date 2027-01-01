@@ -69,7 +69,7 @@ completes yesterday's file.
 > gets buried at the bottom. A file meant to be kept forever and read by a human
 > became unreadable on day two.
 
-A full block is written only for a signal that would actually have outcomed. A run of
+A full block is written only for a signal that would actually have been acted on. A run of
 suppressed ones becomes a single italic sentence preserving the count, the pattern,
 the time span, the reason and the score range.
 
@@ -115,4 +115,4 @@ actually known, rather than defaulting to "uninterrupted".
 
 ## 🔗 Related
 
-[Why this exists](../01%20%E2%80%94%20THE%20IDEA/Why%20this%20exists.md) · [The eternal archive](The%20eternal%20archive.md) · [Smart money track](Smart%20money%20track.md) · [Market regimes](Market%20regimes.md) · [The chain](../03%20%E2%80%94%20THE%20SYSTEM/The%20chain.md)
+[Why this exists](../01%20%E2%80%94%20THE%20IDEA/Why%20this%20exists.md) · [The permanent archive](The%20permanent%20archive.md) · [Smart money track](Smart%20money%20track.md) · [Market regimes](Market%20regimes.md) · [The chain](../03%20%E2%80%94%20THE%20SYSTEM/The%20chain.md)
