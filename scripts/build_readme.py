@@ -31,6 +31,7 @@ Run from the vault root:  python3 scripts/build_readme.py
 import json
 import re
 import sys
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,7 +48,7 @@ DRAWINGS = ("board", "chain", "engine", "patterns", "tagline")
 # What the line under the title says. It is drawn rather than written because
 # GitHub strips inline colour from markdown: an image is the only way to say
 # something in the project's own amber.
-TAGLINE = "A personal, hobby project"
+TAGLINE = "Bitcoin market research you can check"
 
 START = "<!-- board:start -->"
 END = "<!-- board:end -->"
@@ -78,15 +79,15 @@ PATTERN_INK = "#f0b429"
 # here, where the drawing that uses them lives.
 # The engine is the critical part of the project, so its four stages get four
 # colours of their own rather than one accent repeated. They are chosen for
-# meaning as much as for separation: cold blue for a signal adrift, green for
-# arrival, the project's amber for judgement, violet for the test. All four
+# meaning as much as for separation: cold blue for a bare signal, green for
+# context, the project's amber for judgement, violet for the test. All four
 # clear 4.5:1 against the dark panel they sit on.
 STAGE_INK = ("#60a5fa", "#2ecc71", "#f0b429", "#a78bfa")
 
 PILLAR_LINE = {
-    "ORPROBE": "brings the material",
-    "ORLAB": "says whether there is anything in it",
-    "ORCORE": "gives the finding an identity",
+    "ORPROBE": "brings the data in, computes nothing",
+    "ORLAB": "tests every idea against chance",
+    "ORCORE": "runs the patterns on the live market",
 }
 
 W, H = 880, 172
@@ -247,10 +248,7 @@ def chain_svg(data: dict, theme: str) -> str:
             y = 86 + row * 34
             rows.append(
                 f'<text x="16" y="{y}" font-size="13.5" font-weight="600" '
-                f'fill="{t["ink"]}">{process["name"]}</text>'
-                f'<text x="{card_w - 16}" y="{y}" text-anchor="end" '
-                f'font-size="11" fill="{PATTERN_INK}">'
-                f'{process["designation"]}</text>'
+                f'fill="{t["ink"]}">{escape(process["name"])}</text>'
             )
         cards.append(
             f'<g transform="translate({x},0)">'
@@ -259,7 +257,7 @@ def chain_svg(data: dict, theme: str) -> str:
             f'<text x="16" y="34" font-size="14" font-weight="700" '
             f'letter-spacing="0.06em" fill="{t["ink"]}">{pillar["name"]}</text>'
             f'<text x="16" y="53" font-size="12" font-style="italic" '
-            f'fill="{PATTERN_INK}">{pillar["epithet"]}</text>'
+            f'fill="{PATTERN_INK}">{escape(pillar["epithet"])}</text>'
             f'<line x1="16" y1="66" x2="{card_w - 16}" y2="66" '
             f'stroke="{t["edge"]}"/>'
             f'{"".join(rows)}'
@@ -274,9 +272,9 @@ def chain_svg(data: dict, theme: str) -> str:
                 f'fill="{t["dim"]}">&#9656;</text>'
             )
 
-    spoken = ". ".join(
+    spoken = escape(". ".join(
         ", then ".join(x["name"] for x in p["processes"]) for p in data["pillars"]
-    )
+    ))
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" \
 height="{height}" viewBox="0 0 {width} {height}" role="img" \
 aria-label="The chain: {spoken}.">
@@ -402,9 +400,9 @@ def block(data: dict, patterns: dict, chain: dict) -> str:
     walk = " &nbsp;·&nbsp; ".join(
         " ▸ ".join(x["name"] for x in p["processes"]) for p in chain["pillars"]
     )
-    spoken_walk = ". ".join(
+    spoken_walk = escape(". ".join(
         ", then ".join(x["name"] for x in p["processes"]) for p in chain["pillars"]
-    )
+    ))
     stages = " &nbsp;·&nbsp; ".join(
         f'**{i + 1}** {s}' for i, s in enumerate(chain["stages"])
     )
@@ -433,11 +431,11 @@ tail is work that is deferred, archived or deliberately closed.</sub>
 
 &nbsp;
 
-**The chain**
+**How it works**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/chain-dark.svg">
-  <img src="assets/chain-light.svg" alt="The chain: {spoken_walk}. \
+  <img src="assets/chain-light.svg" alt="How it works: {spoken_walk}. \
 Then four stages: {', '.join(chain['stages'])}." width="880">
 </picture>
 
@@ -455,11 +453,11 @@ Then four stages: {', '.join(chain['stages'])}." width="880">
 
 <sub>{stages}</sub>
 
-**→ [How the chain works](04%20%E2%80%94%20THE%20ENGINEERING/The%20chain%20of%20three.md)**
+**→ [How the three parts work](04%20%E2%80%94%20THE%20ENGINEERING/The%20three%20parts.md)**
 
 &nbsp;
 
-**The named pattern classes**
+**The five patterns**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/patterns-dark.svg">
@@ -470,10 +468,10 @@ Then four stages: {', '.join(chain['stages'])}." width="880">
 {names}
 
 <sub>Named after real exoplanets — one planet, one class. \
-{spelled(count)} classes are designed; three run live. Draugr 0.6 is validated on \
-hours it had never seen — it warns of the hours that move, not of where they go. \
-Madriu 0.1 and Xolotl 0.1 are under observation: nothing about them is proven yet. \
-What each one looks for is not published. **The project is in active development.**</sub>
+{spelled(count)} classes, {spelled(count).lower()} patterns running live, on paper. Draugr is validated \
+on hours it had never seen — it warns of the hours that move, not of where they go. \
+The other four are under observation: the direction of Madriu and Xolotl failed its \
+first forward test, Hypatia and Awohali are not measured yet. What each one looks for is not published. **The project is in active development.**</sub>
 
 </div>
 {END}"""

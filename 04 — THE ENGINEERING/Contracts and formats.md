@@ -9,7 +9,7 @@
 
 Three contracts are fixed ahead of any pattern logic: the **pattern passport**, the
 **signal record**, and the **daily archive**. They are the fixed core; the patterns
-are the flowing sands.
+are free to change.
 
 ---
 
@@ -49,8 +49,7 @@ raw material the research needs.
 | `observation` | in development. Still ripening |
 | `validated` | passed the v2 engine with significant edge |
 
-The status is mandatory for the reason the tomato analogy gives:
-**a jar without a label is a mystery a year later.** See [The tomato press](../03%20%E2%80%94%20THE%20SYSTEM/The%20tomato%20press.md).
+The status is mandatory: **a record without a label is a mystery a year later.** See [The signal pipeline](../03%20%E2%80%94%20THE%20SYSTEM/The%20signal%20pipeline.md).
 
 ---
 
@@ -144,4 +143,4 @@ An example from the project, kept because it is a small decision with a big shap
 
 ## 🔗 Related
 
-[The tomato press](../03%20%E2%80%94%20THE%20SYSTEM/The%20tomato%20press.md) · [The eternal archive](../02%20%E2%80%94%20THE%20RESEARCH/The%20eternal%20archive.md)
+[The signal pipeline](../03%20%E2%80%94%20THE%20SYSTEM/The%20signal%20pipeline.md) · [The permanent archive](../02%20%E2%80%94%20THE%20RESEARCH/The%20permanent%20archive.md)

@@ -86,7 +86,7 @@ This applies to news headlines, third-party APIs, vendor research — and to rep
 written by another AI. A major bank's analysis is exactly as foreign as an RSS
 headline; the difference is prestige, not status.
 
-The engineering form of that rule is in and in the security
+The engineering form of that rule is part of the security
 model: foreign text enters in its own field, never glued to an instruction; a model
 that reads it may return **only a fixed JSON**, validated against a schema; and that
 model has no permission to write anywhere.

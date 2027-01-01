@@ -20,7 +20,7 @@ different macro backdrop, a different mood. This is the project's core principle
 
 Is yield being sought, or shelter?
 
-This is deliberately **not** a modifier bolted onto exposure discipline. It is a property
+This is deliberately **not** a modifier bolted onto risk control. It is a property
 of the market, and it belongs with the money-flow tracking — because "yield or
 shelter" is literally the question *where is money going*.
 
@@ -119,9 +119,8 @@ down before it needs them.
 ## ⚠️ What is not being claimed
 
 - No regime layer exists as code.
-- Not one threshold is calibrated.
-- Volatility does not yet have a definition — which number measures it, over which
-  window, is an open question.
+- Volatility has had a written, measured definition since October 2026. The regime
+  layer does not use it yet.
 - Bitcoin's behaviour by quadrant is a hypothesis.
 
 ---

@@ -7,9 +7,9 @@
 >
 > **The same input yields the same number, no matter who calls it.**
 
-Indicators, scoring, passports, regimes and signal generation live in **one shared
-package** that everything else imports. Nothing is transcribed by hand from one
-repository into another.
+The calculations that matter live in **one shared package**. Where a second repository
+needs the same one, it keeps its own copy, and a test on both sides holds the two to
+one pinned number. Change one side alone and its tests turn red.
 
 ---
 
@@ -34,16 +34,13 @@ The replacement rule is testable. "We rewrote it carefully" is not.
 ## What lives where
 
 ```
-shared package/      ← imported by everything, knows about nobody
-  ta/                indicators — one ATR, one definition
-  fa/  sentiment/     fundamentals, sentiment
-  regimes/           market regimes
-  smart_money/
-  scoring/           weights and thresholds
-  passports/         the pattern passport
-  press/             signal from passport + detect()
+shared package/      ← knows about nobody
+  indicators         one definition each
+  market frame       what every pattern reads, minute by minute
+  whole market       many venues summed into one picture
+  exits              how a paper result is closed and counted
 
-lab/                 imports it · measures with the v2 engine
+lab/                 its own copy, held equal by a pinned number · the v2 engine
 tools/               import it · never the other way round
 collector/           does NOT import it — it fetches and writes, it computes nothing
 ```

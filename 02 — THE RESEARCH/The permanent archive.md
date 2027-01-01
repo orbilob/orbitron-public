@@ -1,6 +1,6 @@
 ← [START HERE](../START%20HERE.md)
 
-# 🏆 The eternal archive
+# 🏆 The permanent archive
 
 > [!TIP]
 > **The rule**
@@ -36,7 +36,7 @@ strict about: the only way to lose the archive is by deciding to.
 ## What it grows into
 
 ```
-   [ daily archive ]      ← this part is being built now
+   [ daily archive ]      ← this part runs today
          │
          │  grows by adding fields, not by being rebuilt
          ▼
@@ -84,15 +84,11 @@ It pairs with the regime rule from [Market regimes](Market%20regimes.md): a regi
 
 ---
 
-## 💾 And the one open question
+## 💾 Kept in more than one place
 
-A backup strategy — a physical drive plus a cloud copy — is recorded as an
-**intention, not a plan**. The details (which cloud, what frequency, what encryption)
-are a separate decision.
-
-It is worth doing for this archive specifically because it is **small and
-irreplaceable** — the exact opposite of the candle database, which is enormous and
-replaceable.
+Every new day is copied to a second drive as soon as it is written, and nothing is ever
+deleted from the copy. This archive is **small and irreplaceable** — the exact opposite
+of the candle database, which is enormous and replaceable.
 
 ---
 

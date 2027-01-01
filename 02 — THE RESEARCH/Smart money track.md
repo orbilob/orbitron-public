@@ -42,7 +42,7 @@ The answer was not to choose. It was:
 ## ⭐ How it enters a market decision — the interesting part
 
 This is where smart money differs from every other input in the system, and it is
-the project's favourite piece of design.
+the most useful piece of its design.
 
 > **Smart money does not raise confidence. It tightens the stop.**
 
@@ -81,10 +81,10 @@ places is two names for one thing.
 
 ## ⚠️ What is not being claimed
 
-- The lever does not exist as code.
+- Tightening the stop this way does not exist as code.
 - **"Smart money zone" has no written definition yet** — what a zone is, which rows
   it is computed from, and when it is invalid.
-- The tracking module exists in name; the mechanism does not.
+- The flows are recorded every day; nothing acts on them yet.
 
 ---
 

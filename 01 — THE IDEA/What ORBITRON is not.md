@@ -26,12 +26,12 @@ allowed to. The gap between those two moments is a decision, not a missing featu
 
 ---
 
-## Not a signal service, and not copy-market
+## Not a signal service, and nothing to copy
 
 Nothing here is sold, subscribed to, or mirrored. No one else's money is managed,
 and that is not a "not yet" — the project's own architecture notes rule out the
 whole family of features that would lead there (automatic capital allocation,
-strategy selection without a human, autonomous market). They were considered and
+strategy selection without a human, acting on its own). They were considered and
 deliberately set aside, because they contradict the principle that **the operator
 always decides**.
 

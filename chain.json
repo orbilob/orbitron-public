@@ -2,64 +2,55 @@
   "pillars": [
     {
       "name": "ORPROBE",
-      "epithet": "the sonde",
+      "epithet": "data collection",
       "processes": [
         {
-          "name": "The Sampler",
-          "designation": "Proxima Centauri b"
+          "name": "Market Data"
         },
         {
-          "name": "The Sweep",
-          "designation": "TOI-700 d"
+          "name": "News & Macro"
         },
         {
-          "name": "The Store",
-          "designation": "Ross 128 b"
+          "name": "Raw Archive"
         }
       ]
     },
     {
       "name": "ORLAB",
-      "epithet": "the assay",
+      "epithet": "research & validation",
       "processes": [
         {
-          "name": "The Inspection",
-          "designation": "Teegarden's Star b"
+          "name": "Data Quality"
         },
         {
-          "name": "The Cut",
-          "designation": "TRAPPIST-1e"
+          "name": "Event Selection"
         },
         {
-          "name": "The Verdict",
-          "designation": "K2-18b"
+          "name": "Statistical Validation"
         }
       ]
     },
     {
       "name": "ORCORE",
-      "epithet": "mission control",
+      "epithet": "analysis & operations",
       "processes": [
         {
-          "name": "The Passport Desk",
-          "designation": "Kepler-22b"
+          "name": "Pattern Registry"
         },
         {
-          "name": "The Press",
-          "designation": "LHS 1140 b"
+          "name": "Signal Pipeline"
         },
         {
-          "name": "The Harvest",
-          "designation": "Kepler-452b"
+          "name": "Outcome Tracking"
         }
       ]
     }
   ],
   "stages": [
-    "lost in space",
-    "found home",
-    "back to school",
-    "the proving ground"
+    "Signal",
+    "Context",
+    "Assessment",
+    "Paper testing"
   ],
-  "generated": "2026-09-11"
+  "generated": "2027-01-01"
 }
