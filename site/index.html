@@ -107,7 +107,7 @@
 <details><summary data-i18n="project.how-a-paper-trade-happens">How a paper trade happens</summary><div class="in"><ol class="steps" style="margin-bottom:0">
 <li><p data-i18n="project.a-hunter-sees-its-moment">A hunter sees its moment and signals.</p></li>
 <li><p data-i18n="project.the-risk-is-set-before">The risk is set before the entry: where the stop is, where the target is, how long we wait.</p></li>
-<li><p data-i18n="project.the-bot-opens-the-trade">The bot opens the trade on paper, at the live price of Kraken Futures.</p></li>
+<li><p data-i18n="project.the-bot-opens-the-trade">The bot opens the trade on paper, at the live market price.</p></li>
 <li><p data-i18n="project.within-a-minute-or-two">Within a minute or two the trade is sealed.</p></li>
 <li><p data-i18n="project.it-closes-at-the-target">It closes at the target, at the stop, or when time runs out. The result is recorded, losses included.</p></li></ol><a href="#verify" data-i18n="project.check-the-trades">Check the trades →</a></div></details>
 
@@ -146,7 +146,6 @@
 <div class="pair" id="act" style="margin:0"><button class="btn full" id="go" data-i18n="verify.check-it">Check it</button><button class="btn" id="cheat" data-i18n="verify.try-to-cheat">Try to cheat</button></div>
 <div id="res" role="status"></div>
 <div id="h2w" hidden><span class="small dim" data-i18n="verify.calculated-just-now-in-your">Calculated just now in your browser</span><div class="hash" id="h2"></div></div>
-<a id="candles" data-i18n="verify.krakens-own-candles-for-those">Kraken’s own candles for those minutes →</a>
 <details id="inside" style="border-bottom:0"><summary style="font-size:16px;min-height:50px" data-i18n="verify.the-exact-text-in-the">The exact text in the envelope</summary><div class="hash" id="raw"></div></details>
 </div></div></div>
 <div><p class="more"><a href="https://github.com/orbilob/orbitron-seals" data-i18n="verify.all-the-envelopes-on-github">All the envelopes on GitHub →</a><br><a href="https://github.com/orbilob/orbitron-seals#check-it-yourself" data-i18n="verify.check-the-signed-time-too">Check the signed time too →</a></p><h3 data-i18n="verify.how-the-seal-works">How the seal works</h3><ol class="steps">
@@ -157,6 +156,7 @@
 <div class="no"><h3 data-i18n="verify.losses-cannot-disappear">Losses cannot disappear</h3><p class="dim" data-i18n="verify.envelopes-are-numbered-and-each">Envelopes are numbered, and each carries the seal of the one before. If one is missing, it shows.</p></div>
 <div class="no"><h3 data-i18n="verify.what-this-does-not-prove">What this does not prove</h3><ul class="plan">
 <li data-i18n="verify.that-a-real-order-would">That a real order would have been filled at the same price.</li>
+<li data-i18n="verify.that-the-exit-price-is">That the exit price is exact. It is written when the trade ends, so the seal does not cover it. The minute is shown, and anyone can compare it with the market.</li>
 <li data-i18n="verify.that-no-other-bot-runs">That no other bot runs somewhere without us saying so.</li>
 <li data-i18n="verify.anything-about-the-trades-before">Anything about the trades before the first seal.</li>
 <li data-i18n="verify.that-we-will-win-the">That we will win. The past promises nothing.</li></ul></div></div></div>
